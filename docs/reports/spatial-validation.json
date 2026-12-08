@@ -1,0 +1,887 @@
+{
+ "generated_at": "2026-12-04T16:42:46.314Z",
+ "semantics": {
+  "total_objects": 1635,
+  "by_category": {
+   "ARCHITECTURE": 1216,
+   "LANDSCAPE": 297,
+   "FURNITURE_LARGE": 22,
+   "DECORATION": 39,
+   "FURNITURE_SMALL": 17,
+   "LIGHTING": 22,
+   "FIXTURE": 22
+  },
+  "rooms": [
+   {
+    "room_id": "LIVING",
+    "label": "一层客厅",
+    "floor_id": 1,
+    "x0": -5.91,
+    "z0": 0.66,
+    "x1": 1.74,
+    "z1": 4.41
+   },
+   {
+    "room_id": "DINING",
+    "label": "一层餐厅",
+    "floor_id": 1,
+    "x0": -5.91,
+    "z0": -4.41,
+    "x1": 1.74,
+    "z1": 0.66
+   },
+   {
+    "room_id": "KITCHEN",
+    "label": "一层厨房",
+    "floor_id": 1,
+    "x0": 1.86,
+    "z0": -4.41,
+    "x1": 5.91,
+    "z1": -1.49
+   },
+   {
+    "room_id": "BATH1",
+    "label": "一层卫生间",
+    "floor_id": 1,
+    "x0": 2.36,
+    "z0": -1.49,
+    "x1": 5.91,
+    "z1": 0.54
+   },
+   {
+    "room_id": "BEDROOM1",
+    "label": "一层卧室",
+    "floor_id": 1,
+    "x0": 1.86,
+    "z0": 0.66,
+    "x1": 5.91,
+    "z1": 4.41
+   },
+   {
+    "room_id": "STUDY",
+    "label": "二层书房",
+    "floor_id": 2,
+    "x0": -5.91,
+    "z0": -4.41,
+    "x1": -2.46,
+    "z1": 0.14
+   },
+   {
+    "room_id": "BEDROOM2",
+    "label": "二层次卧",
+    "floor_id": 2,
+    "x0": -5.91,
+    "z0": 0.26,
+    "x1": -2.46,
+    "z1": 4.79
+   },
+   {
+    "room_id": "MASTER",
+    "label": "二层主卧",
+    "floor_id": 2,
+    "x0": 1.86,
+    "z0": -0.34,
+    "x1": 5.91,
+    "z1": 2.84
+   },
+   {
+    "room_id": "BATH2",
+    "label": "二层主卫",
+    "floor_id": 2,
+    "x0": 2.32,
+    "z0": -4.41,
+    "x1": 5.91,
+    "z1": -0.34
+   },
+   {
+    "room_id": "TERRACE",
+    "label": "二层露台",
+    "floor_id": 2,
+    "x0": 1.86,
+    "z0": 2.96,
+    "x1": 5.91,
+    "z1": 4.41
+   },
+   {
+    "room_id": "ENTRY",
+    "label": "入口玄关",
+    "floor_id": 1,
+    "x0": -1.53,
+    "z0": 3.61,
+    "x1": 1.53,
+    "z1": 4.41
+   },
+   {
+    "room_id": "CORRIDOR",
+    "label": "二层回廊",
+    "floor_id": 2,
+    "x0": -2.4,
+    "z0": 2,
+    "x1": -1.42,
+    "z1": 4.46
+   }
+  ],
+  "openings": {
+   "windows": [
+    {
+     "axis": "z",
+     "at": 4.565,
+     "a0": -4.8,
+     "a1": -2.96,
+     "y0": 0.72,
+     "y1": 2.62,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_01"
+    },
+    {
+     "axis": "z",
+     "at": 4.5,
+     "a0": 2.15,
+     "a1": 5.65,
+     "y0": 0.35,
+     "y1": 3.05,
+     "out": 1,
+     "kind": "glass_door",
+     "id": "WIN_02"
+    },
+    {
+     "axis": "z",
+     "at": 4.85,
+     "a0": -5.55,
+     "a1": -3,
+     "y0": 4.55,
+     "y1": 6.72,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_03"
+    },
+    {
+     "axis": "z",
+     "at": 4.5,
+     "a0": 0.28,
+     "a1": 1.14,
+     "y0": 3.95,
+     "y1": 6.86,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_04"
+    },
+    {
+     "axis": "z",
+     "at": 2.91,
+     "a0": 2.3,
+     "a1": 5.5,
+     "y0": 3.72,
+     "y1": 6.9,
+     "out": 1,
+     "kind": "glass_door",
+     "id": "WIN_05"
+    },
+    {
+     "axis": "x",
+     "at": -6.065,
+     "a0": -3.35,
+     "a1": 0.62,
+     "y0": 0.35,
+     "y1": 2.95,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_06"
+    },
+    {
+     "axis": "x",
+     "at": -6.065,
+     "a0": -2.05,
+     "a1": -0.26,
+     "y0": 4.35,
+     "y1": 6.7,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_07"
+    },
+    {
+     "axis": "x",
+     "at": -6.065,
+     "a0": 0.44,
+     "a1": 1.55,
+     "y0": 4.35,
+     "y1": 6.7,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_08"
+    },
+    {
+     "axis": "x",
+     "at": -6.065,
+     "a0": 3.12,
+     "a1": 4.42,
+     "y0": 3.6,
+     "y1": 6.95,
+     "out": -1,
+     "kind": "glass_door",
+     "id": "WIN_09"
+    },
+    {
+     "axis": "x",
+     "at": 6.09,
+     "a0": -3.25,
+     "a1": -2.6,
+     "y0": 0.55,
+     "y1": 2.68,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_10"
+    },
+    {
+     "axis": "x",
+     "at": 6.09,
+     "a0": 0.15,
+     "a1": 0.8,
+     "y0": 0.55,
+     "y1": 2.68,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_11"
+    },
+    {
+     "axis": "x",
+     "at": 6.09,
+     "a0": 1.45,
+     "a1": 2.5,
+     "y0": 0.5,
+     "y1": 2.7,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_12"
+    },
+    {
+     "axis": "x",
+     "at": 6.09,
+     "a0": -3.35,
+     "a1": -2.8,
+     "y0": 4.25,
+     "y1": 6.55,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_13"
+    },
+    {
+     "axis": "x",
+     "at": 6.09,
+     "a0": -1.75,
+     "a1": -1.2,
+     "y0": 4.25,
+     "y1": 6.55,
+     "out": 1,
+     "kind": "window",
+     "id": "WIN_14"
+    },
+    {
+     "axis": "z",
+     "at": -4.5,
+     "a0": -5.35,
+     "a1": -3.05,
+     "y0": 0.9,
+     "y1": 2.62,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_15"
+    },
+    {
+     "axis": "z",
+     "at": -4.5,
+     "a0": -0.55,
+     "a1": 1.35,
+     "y0": 0.8,
+     "y1": 2.7,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_16"
+    },
+    {
+     "axis": "z",
+     "at": -4.5,
+     "a0": 2.2,
+     "a1": 3.75,
+     "y0": 1.08,
+     "y1": 2.42,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_17"
+    },
+    {
+     "axis": "z",
+     "at": -4.5,
+     "a0": -5.3,
+     "a1": -3.1,
+     "y0": 4.25,
+     "y1": 6.35,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_18"
+    },
+    {
+     "axis": "z",
+     "at": -4.5,
+     "a0": -0.7,
+     "a1": 0.9,
+     "y0": 4.05,
+     "y1": 6.45,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_19"
+    },
+    {
+     "axis": "z",
+     "at": -4.5,
+     "a0": 2.85,
+     "a1": 3.8,
+     "y0": 4.3,
+     "y1": 6.45,
+     "out": -1,
+     "kind": "window",
+     "id": "WIN_20"
+    }
+   ],
+   "doors": [
+    {
+     "axis": "z",
+     "at": 3.95,
+     "a0": -0.95,
+     "a1": 0.95,
+     "y0": 0,
+     "y1": 2.4,
+     "out": 1,
+     "kind": "door",
+     "id": "DOOR_01"
+    },
+    {
+     "axis": "x",
+     "at": -6.065,
+     "a0": 3.55,
+     "a1": 4.35,
+     "y0": 0,
+     "y1": 2.2,
+     "out": -1,
+     "kind": "door",
+     "id": "DOOR_02"
+    }
+   ]
+  },
+  "obstacles": 422,
+  "unclassified": []
+ },
+ "before": {
+  "issues": [
+   {
+    "detector": "OCCLUSION",
+    "marker": "OcclusionMarkers",
+    "severity": "ERROR",
+    "object_id": "DEC_BED1_ART_01",
+    "object_name": "装饰画（线条）",
+    "room_id": "BEDROOM1",
+    "floor_id": 1,
+    "category": "DECORATION",
+    "priority": 5,
+    "detail": "装饰画覆盖窗洞 WIN_12（横向重叠 0.31 m，竖向 0.92 m），壁画只能布置在有效墙面",
+    "at": [
+     5.88,
+     1.9,
+     2.551
+    ],
+    "extent": [
+     0.032,
+     0.92,
+     0.72
+    ],
+    "with": "WIN_12",
+    "opening_overlap": 0.309,
+    "fixable": true,
+    "conflict_category": "ARCHITECTURE",
+    "id": "ISS-0001"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BATH1_VANITY_01",
+    "object_name": "洗手台",
+    "room_id": "BATH1",
+    "floor_id": 1,
+    "category": "FIXTURE",
+    "priority": 2,
+    "detail": "共享通行区：抽屉 / 操作与「淋浴房」的操作包络重叠 0.36 m，但本体净距仅 0.14 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     4.15,
+     0.649,
+     0.275
+    ],
+    "extent": [
+     1.534,
+     0.978,
+     0.534
+    ],
+    "envelope": "抽屉 / 操作",
+    "with": "FUR_BATH1_SHOWER_01",
+    "depth": 0.357,
+    "body_gap": 0.143,
+    "fixable": false,
+    "conflict_category": "FIXTURE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0002"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BATH1_WC_01",
+    "object_name": "马桶",
+    "room_id": "BATH1",
+    "floor_id": 1,
+    "category": "FIXTURE",
+    "priority": 2,
+    "detail": "共享通行区：马桶前方与「淋浴房」的操作包络重叠 0.50 m，但本体净距仅 0.00 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     5.45,
+     0.42,
+     0.202
+    ],
+    "extent": [
+     0.42,
+     0.8,
+     0.675
+    ],
+    "envelope": "马桶前方",
+    "with": "FUR_BATH1_SHOWER_01",
+    "depth": 0.5,
+    "body_gap": 0,
+    "fixable": false,
+    "conflict_category": "FIXTURE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0003"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BED1_NS_01",
+    "object_name": "床头柜 A",
+    "room_id": "BEDROOM1",
+    "floor_id": 1,
+    "category": "FURNITURE_LARGE",
+    "priority": 3,
+    "detail": "共享通行区：抽屉 / 操作与「衣柜」的操作包络重叠 0.52 m，但本体净距仅 0.00 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     5.63,
+     0.266,
+     1.223
+    ],
+    "extent": [
+     0.485,
+     0.491,
+     0.432
+    ],
+    "envelope": "抽屉 / 操作",
+    "with": "FUR_BED1_WARDROBE_01",
+    "depth": 0.518,
+    "body_gap": 0,
+    "fixable": false,
+    "conflict_category": "FURNITURE_LARGE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0004"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_MASTER_BED_01",
+    "object_name": "主卧双人床",
+    "room_id": "MASTER",
+    "floor_id": 2,
+    "category": "FURNITURE_LARGE",
+    "priority": 3,
+    "detail": "共享通行区：床侧通行与「主卧衣柜」的操作包络重叠 0.50 m，但本体净距仅 0.00 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     4.8,
+     4.235,
+     1.237
+    ],
+    "extent": [
+     2.195,
+     1.23,
+     2.041
+    ],
+    "envelope": "床侧通行",
+    "with": "FUR_MASTER_WARDROBE_01",
+    "depth": 0.503,
+    "body_gap": 0,
+    "fixable": false,
+    "conflict_category": "FURNITURE_LARGE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0005"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BATH2_SHOWER_01",
+    "object_name": "淋浴房",
+    "room_id": "BATH2",
+    "floor_id": 2,
+    "category": "FIXTURE",
+    "priority": 2,
+    "detail": "共享通行区：淋浴出入与「洗手台」的操作包络重叠 0.40 m，但本体净距仅 0.15 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     2.953,
+     4.745,
+     -3.847
+    ],
+    "extent": [
+     1.123,
+     2.249,
+     1.123
+    ],
+    "envelope": "淋浴出入",
+    "with": "FUR_BATH2_VANITY_01",
+    "depth": 0.402,
+    "body_gap": 0.148,
+    "fixable": false,
+    "conflict_category": "FIXTURE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0006"
+   },
+   {
+    "detector": "FLOATING",
+    "marker": "FloatingMarkers",
+    "severity": "ERROR",
+    "object_id": "DEC_LIVING_BOOKS_01",
+    "object_name": "茶几书册",
+    "room_id": "LIVING",
+    "floor_id": 1,
+    "category": "DECORATION",
+    "priority": 5,
+    "detail": "台面物件平面范围内未找到可识别的水平承载面，疑似悬空",
+    "at": [
+     -3.625,
+     0.48,
+     1.8
+    ],
+    "extent": [
+     0.307,
+     0.081,
+     0.276
+    ],
+    "surface_y": null,
+    "fixable": true,
+    "conflict_category": "SUPPORT",
+    "id": "ISS-0007"
+   },
+   {
+    "detector": "SUPPORT",
+    "marker": "SupportMarkers",
+    "severity": "ERROR",
+    "object_id": "DEC_BATH2_ACC_01",
+    "object_name": "洗漱用品",
+    "room_id": "BATH2",
+    "floor_id": 2,
+    "category": "DECORATION",
+    "priority": 5,
+    "detail": "与承载面「洗手台」接触不良：底面 4.600 m，实际台面 4.470 m，高差 0.130 m",
+    "at": [
+     2.644,
+     4.69,
+     -2.18
+    ],
+    "extent": [
+     0.214,
+     0.18,
+     0.481
+    ],
+    "with": "FUR_BATH2_VANITY_01",
+    "surface_y": 4.47,
+    "gap": 0.13,
+    "fixable": true,
+    "id": "ISS-0008"
+   }
+  ],
+  "counts": {
+   "TOTAL": 8,
+   "ERROR": 3,
+   "WARN": 0,
+   "INFO": 5,
+   "OCCLUSION": 1,
+   "CLEARANCE": 5,
+   "FLOATING": 1,
+   "SUPPORT": 1,
+   "ACTIONABLE": 3
+  }
+ },
+ "fixes": [
+  {
+   "object_id": "DEC_BED1_ART_01",
+   "object_name": "装饰画（线条）",
+   "room_id": "BEDROOM1",
+   "category": "DECORATION",
+   "priority": 5,
+   "from": [
+    5.88,
+    1.9,
+    2.55
+   ],
+   "to": [
+    5.88,
+    1.9,
+    2.91
+   ],
+   "rotation_to": -1.571,
+   "support": null,
+   "resolved_issues": [
+    "ISS-0001"
+   ],
+   "reasons": [
+    "OCCLUSION：装饰画覆盖窗洞 WIN_12（横向重叠 0.31 m，竖向 0.92 m），壁画只能布置在有效墙面"
+   ]
+  },
+  {
+   "object_id": "DEC_LIVING_BOOKS_01",
+   "object_name": "茶几书册",
+   "room_id": "LIVING",
+   "category": "DECORATION",
+   "priority": 5,
+   "from": [
+    -3.75,
+    0.45,
+    1.8
+   ],
+   "to": [
+    -3.7,
+    0.467,
+    2.02
+   ],
+   "rotation_to": 0.5,
+   "support": "FUR_LIVING_CTABLE_01",
+   "resolved_issues": [
+    "ISS-0007"
+   ],
+   "reasons": [
+    "FLOATING：台面物件平面范围内未找到可识别的水平承载面，疑似悬空"
+   ]
+  },
+  {
+   "object_id": "DEC_BATH2_ACC_01",
+   "object_name": "洗漱用品",
+   "room_id": "BATH2",
+   "category": "DECORATION",
+   "priority": 5,
+   "from": [
+    2.68,
+    4.6,
+    -2.2
+   ],
+   "to": [
+    2.687,
+    4.478,
+    -2.174
+   ],
+   "rotation_to": -1.571,
+   "support": "FUR_BATH2_VANITY_01",
+   "resolved_issues": [
+    "ISS-0008"
+   ],
+   "reasons": [
+    "SUPPORT：与承载面「洗手台」接触不良：底面 4.600 m，实际台面 4.470 m，高差 0.130 m"
+   ]
+  }
+ ],
+ "unresolved": [],
+ "overrides": {
+  "DEC_BED1_ART_01": {
+   "pos": [
+    5.88,
+    1.9,
+    2.9100000000000015,
+    -1.571
+   ]
+  },
+  "DEC_LIVING_BOOKS_01": {
+   "pos": [
+    -3.699900012016297,
+    0.46700000005215414,
+    2.01985000282526,
+    0.5
+   ]
+  },
+  "DEC_BATH2_ACC_01": {
+   "pos": [
+    2.6866999965906144,
+    4.478000000026077,
+    -2.1741000068187715,
+    -1.571
+   ]
+  }
+ },
+ "after": {
+  "issues": [
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BATH1_VANITY_01",
+    "object_name": "洗手台",
+    "room_id": "BATH1",
+    "floor_id": 1,
+    "category": "FIXTURE",
+    "priority": 2,
+    "detail": "共享通行区：抽屉 / 操作与「淋浴房」的操作包络重叠 0.36 m，但本体净距仅 0.14 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     4.15,
+     0.649,
+     0.275
+    ],
+    "extent": [
+     1.534,
+     0.978,
+     0.534
+    ],
+    "envelope": "抽屉 / 操作",
+    "with": "FUR_BATH1_SHOWER_01",
+    "depth": 0.357,
+    "body_gap": 0.143,
+    "fixable": false,
+    "conflict_category": "FIXTURE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0001"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BATH1_WC_01",
+    "object_name": "马桶",
+    "room_id": "BATH1",
+    "floor_id": 1,
+    "category": "FIXTURE",
+    "priority": 2,
+    "detail": "共享通行区：马桶前方与「淋浴房」的操作包络重叠 0.50 m，但本体净距仅 0.00 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     5.45,
+     0.42,
+     0.202
+    ],
+    "extent": [
+     0.42,
+     0.8,
+     0.675
+    ],
+    "envelope": "马桶前方",
+    "with": "FUR_BATH1_SHOWER_01",
+    "depth": 0.5,
+    "body_gap": 0,
+    "fixable": false,
+    "conflict_category": "FIXTURE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0002"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BED1_NS_01",
+    "object_name": "床头柜 A",
+    "room_id": "BEDROOM1",
+    "floor_id": 1,
+    "category": "FURNITURE_LARGE",
+    "priority": 3,
+    "detail": "共享通行区：抽屉 / 操作与「衣柜」的操作包络重叠 0.52 m，但本体净距仅 0.00 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     5.63,
+     0.266,
+     1.223
+    ],
+    "extent": [
+     0.485,
+     0.491,
+     0.432
+    ],
+    "envelope": "抽屉 / 操作",
+    "with": "FUR_BED1_WARDROBE_01",
+    "depth": 0.518,
+    "body_gap": 0,
+    "fixable": false,
+    "conflict_category": "FURNITURE_LARGE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0003"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_MASTER_BED_01",
+    "object_name": "主卧双人床",
+    "room_id": "MASTER",
+    "floor_id": 2,
+    "category": "FURNITURE_LARGE",
+    "priority": 3,
+    "detail": "共享通行区：床侧通行与「主卧衣柜」的操作包络重叠 0.50 m，但本体净距仅 0.00 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     4.8,
+     4.235,
+     1.237
+    ],
+    "extent": [
+     2.195,
+     1.23,
+     2.041
+    ],
+    "envelope": "床侧通行",
+    "with": "FUR_MASTER_WARDROBE_01",
+    "depth": 0.503,
+    "body_gap": 0,
+    "fixable": false,
+    "conflict_category": "FURNITURE_LARGE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0004"
+   },
+   {
+    "detector": "CLEARANCE",
+    "marker": "ClearanceMarkers",
+    "severity": "INFO",
+    "object_id": "FUR_BATH2_SHOWER_01",
+    "object_name": "淋浴房",
+    "room_id": "BATH2",
+    "floor_id": 2,
+    "category": "FIXTURE",
+    "priority": 2,
+    "detail": "共享通行区：淋浴出入与「洗手台」的操作包络重叠 0.40 m，但本体净距仅 0.15 m、无实体穿插，二者共用房间中部空地",
+    "at": [
+     2.953,
+     4.745,
+     -3.847
+    ],
+    "extent": [
+     1.123,
+     2.249,
+     1.123
+    ],
+    "envelope": "淋浴出入",
+    "with": "FUR_BATH2_VANITY_01",
+    "depth": 0.402,
+    "body_gap": 0.148,
+    "fixable": false,
+    "conflict_category": "FIXTURE",
+    "classification": "SHARED_CIRCULATION",
+    "id": "ISS-0005"
+   }
+  ],
+  "counts": {
+   "TOTAL": 5,
+   "ERROR": 0,
+   "WARN": 0,
+   "INFO": 5,
+   "CLEARANCE": 5,
+   "ACTIONABLE": 0
+  }
+ },
+ "page_errors": []
+}

@@ -1,0 +1,101 @@
+{
+ "glb": "D:/work Buddy/project/2026-12-02-16-15-16/export/house.glb",
+ "bytes": 5533644,
+ "errs": [],
+ "gltf": {
+  "meshes": 1739,
+  "triangles": 60626,
+  "vertices": 66455,
+  "materials": 69,
+  "materialSamples": [
+   "metal",
+   "glass",
+   "stone",
+   "woodDark",
+   "woodPlain",
+   "metalLight",
+   "wood",
+   "white",
+   "mat_111111_1",
+   "slab",
+   "concrete",
+   "wallIn"
+  ],
+  "unnamedMaterials": 0,
+  "groups": 241,
+  "groupNames": [
+   "AuxScene",
+   "House",
+   "F1",
+   "grp_0043",
+   "grp_0063",
+   "grp_0071",
+   "grp_0073",
+   "grp_0111",
+   "grp_0127",
+   "grp_0129",
+   "grp_0143",
+   "grp_0157",
+   "grp_0193",
+   "grp_0211",
+   "grp_0213",
+   "grp_0227",
+   "grp_0245",
+   "grp_0247",
+   "grp_0261",
+   "grp_0279"
+  ],
+  "bbox": {
+   "min": [
+    -13,
+    -0.45,
+    -6.0633
+   ],
+   "max": [
+    13,
+    8.6126,
+    17.11
+   ],
+   "size": [
+    26,
+    9.0626,
+    23.1733
+   ]
+  },
+  "animations": 0,
+  "lights": 12
+ },
+ "compare": {
+  "bboxSize": {
+   "three": [
+    26,
+    9.0626,
+    23.1733
+   ],
+   "gltf": [
+    26,
+    9.0626,
+    23.1733
+   ],
+   "delta": [
+    0,
+    0,
+    0
+   ]
+  },
+  "meshes": {
+   "three": 1739,
+   "gltf": 1739,
+   "delta": 0
+  },
+  "materials": {
+   "three": 69,
+   "gltf": 69,
+   "delta": 0
+  },
+  "triangles": {
+   "three": 60626,
+   "gltf": 60626
+  }
+ }
+}

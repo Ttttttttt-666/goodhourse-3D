@@ -1,0 +1,604 @@
+[
+ {
+  "name": "MAT_METAL_DARK",
+  "objects": 361,
+  "base": [
+   0.025,
+   0.03,
+   0.036
+  ],
+  "roughness": 0.34,
+  "metallic": 0.85,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_WALL_IVORY",
+  "objects": 161,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.86,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_PLANT_C",
+  "objects": 122,
+  "base": [
+   0.036,
+   0.093,
+   0.024
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_PLANT_A",
+  "objects": 120,
+  "base": [
+   0.053,
+   0.138,
+   0.028
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_STONE_DARK",
+  "objects": 103,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.88,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_WOOD_DARK",
+  "objects": 90,
+  "base": [
+   0.105,
+   0.051,
+   0.021
+  ],
+  "roughness": 0.58,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_PV_FRAME",
+  "objects": 80,
+  "base": [
+   0.156,
+   0.181,
+   0.202
+  ],
+  "roughness": 0.4,
+  "metallic": 0.8,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_WOOD_NATURAL",
+  "objects": 69,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.55,
+  "metallic": 0.02,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_METAL_LIGHT",
+  "objects": 57,
+  "base": [
+   0.266,
+   0.296,
+   0.323
+  ],
+  "roughness": 0.3,
+  "metallic": 0.9,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_WHITE",
+  "objects": 52,
+  "base": [
+   0.855,
+   0.839,
+   0.799
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_WOOD_PLAIN",
+  "objects": 51,
+  "base": [
+   0.332,
+   0.165,
+   0.054
+  ],
+  "roughness": 0.52,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_FABRIC_03",
+  "objects": 49,
+  "base": [
+   0.159,
+   0.195,
+   0.216
+  ],
+  "roughness": 0.98,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_FABRIC_02",
+  "objects": 46,
+  "base": [
+   0.392,
+   0.292,
+   0.198
+  ],
+  "roughness": 0.98,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_WALL_INTERIOR",
+  "objects": 46,
+  "base": [
+   0.905,
+   0.88,
+   0.823
+  ],
+  "roughness": 0.96,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_TRUNK",
+  "objects": 39,
+  "base": [
+   0.147,
+   0.087,
+   0.051
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_WALL_WARM",
+  "objects": 35,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.84,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_GLASS_CLEAR",
+  "objects": 34,
+  "base": [
+   0.8,
+   0.9,
+   0.94
+  ],
+  "roughness": 0.02,
+  "metallic": 0.0,
+  "alpha": 0.1,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_PLANT_B",
+  "objects": 32,
+  "base": [
+   0.084,
+   0.195,
+   0.045
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_LEATHER",
+  "objects": 30,
+  "base": [
+   0.147,
+   0.068,
+   0.033
+  ],
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_CERAMIC",
+  "objects": 24,
+  "base": [
+   0.965,
+   0.965,
+   0.956
+  ],
+  "roughness": 0.15,
+  "metallic": 0.05,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_PV_PANEL",
+  "objects": 20,
+  "base": [
+   0.005,
+   0.012,
+   0.024
+  ],
+  "roughness": 0.3,
+  "metallic": 0.45,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_LED_WARM",
+  "objects": 19,
+  "base": [
+   1.0,
+   0.78,
+   0.52
+  ],
+  "roughness": 1.0,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 3.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_CONCRETE",
+  "objects": 13,
+  "base": [
+   0.451,
+   0.434,
+   0.397
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_GLASS_RAIL",
+  "objects": 13,
+  "base": [
+   0.78,
+   0.88,
+   0.9
+  ],
+  "roughness": 0.03,
+  "metallic": 0.0,
+  "alpha": 0.12,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_WOOD_FLOOR",
+  "objects": 13,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_FABRIC_01",
+  "objects": 11,
+  "base": [
+   0.258,
+   0.246,
+   0.216
+  ],
+  "roughness": 0.98,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_SLAB",
+  "objects": 8,
+  "base": [
+   0.776,
+   0.753,
+   0.701
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_LED_CYAN",
+  "objects": 7,
+  "base": [
+   0.15,
+   1.0,
+   0.84
+  ],
+  "roughness": 1.0,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 3.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_PAVE",
+  "objects": 5,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_TILE_FLOOR",
+  "objects": 5,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.35,
+  "metallic": 0.05,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_ACCENT_RED",
+  "objects": 4,
+  "base": [
+   0.578,
+   0.036,
+   0.025
+  ],
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_TILE_BATH",
+  "objects": 4,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.3,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_GLASS_TINT",
+  "objects": 3,
+  "base": [
+   0.42,
+   0.56,
+   0.6
+  ],
+  "roughness": 0.04,
+  "metallic": 0.0,
+  "alpha": 0.34,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_METAL_SCREEN",
+  "objects": 3,
+  "base": [
+   0.005,
+   0.006,
+   0.007
+  ],
+  "roughness": 0.25,
+  "metallic": 0.4,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_GLASS_FROST",
+  "objects": 2,
+  "base": [
+   0.9,
+   0.94,
+   0.93
+  ],
+  "roughness": 0.55,
+  "metallic": 0.0,
+  "alpha": 0.58,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_LED_COOL",
+  "objects": 2,
+  "base": [
+   0.88,
+   0.93,
+   1.0
+  ],
+  "roughness": 1.0,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 3.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_RUG",
+  "objects": 2,
+  "base": [
+   0.584,
+   0.509,
+   0.397
+  ],
+  "roughness": 1.0,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_METAL_GREY",
+  "objects": 1,
+  "base": [
+   0.147,
+   0.159,
+   0.162
+  ],
+  "roughness": 0.7,
+  "metallic": 0.3,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_ROOF_DECK",
+  "objects": 1,
+  "base": [
+   0.089,
+   0.095,
+   0.102
+  ],
+  "roughness": 0.93,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_ROOF_TILE",
+  "objects": 1,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.62,
+  "metallic": 0.14,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": true
+ },
+ {
+  "name": "MAT_SCREEN_DARK",
+  "objects": 1,
+  "base": [
+   0.02,
+   0.02,
+   0.03
+  ],
+  "roughness": 1.0,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_DEFAULT",
+  "objects": 0,
+  "base": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ },
+ {
+  "name": "MAT_GROUND_GRASS",
+  "objects": 0,
+  "base": [
+   0.2,
+   0.28,
+   0.14
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "alpha": 1.0,
+  "emission": 0.0,
+  "textured": false
+ }
+]

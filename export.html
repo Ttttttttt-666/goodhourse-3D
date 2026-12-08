@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>House GLB Export</title>
+<style>
+  html,body{margin:0;height:100%;background:#15181c;color:#cfd6dd;font:14px/1.6 "Microsoft YaHei",sans-serif}
+  #log{padding:24px 28px;white-space:pre-wrap}
+  b{color:#57d0c0}
+</style>
+</head>
+<body>
+<div id="log">建模中…</div>
+
+<!-- 导出专用页面：只加载建模所需模块，不加载 main.js / ui.js / themes.js，
+     不改动 index.html 与 house.js 的任何一行。 -->
+<script src="lib/three.min.js"></script>
+<script src="src/materials.js"></script>
+<script src="src/lib.props.js"></script>
+<script src="src/spatial-fixes.js"></script>
+<script src="src/furniture.js"></script>
+<script src="src/house.js"></script>
+<script src="src/detail.js"></script>
+<script src="lib/GLTFExporter.js"></script>
+<script src="src/export.js"></script>
+<script src="src/validation.js"></script>
+</body>
+</html>

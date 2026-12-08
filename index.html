@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:," />
+<title>好房子 · 三维可视化系统 | 现代简约住宅</title>
+<link rel="stylesheet" href="src/style.css" />
+<style>
+/* ---------- 建筑摄影实景图集（内嵌，单文件） ---------- */
+#gallery{
+  position:fixed;inset:0;z-index:80;display:none;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(20,25,33,.975),rgba(5,7,10,.985));
+  backdrop-filter:blur(10px) saturate(1.1);
+}
+#gallery.open{display:flex;animation:gFade .24s ease}
+@keyframes gFade{from{opacity:0}to{opacity:1}}
+@keyframes gIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.g-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:22px 28px 14px;border-bottom:1px solid var(--line);
+}
+.g-eyebrow{margin:0 0 4px;font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.g-title h2{margin:0;font-size:21px;font-weight:600;letter-spacing:.02em;
+  background:linear-gradient(100deg,#fff,#e7d6b8 60%,#c9a46a);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.g-sub{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.g-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.g-tab{
+  height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;font-family:inherit;
+  font-size:11.5px;display:inline-flex;align-items:center;gap:6px;
+  transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.g-tab b{font-weight:500;color:var(--dim);font-size:10px}
+.g-tab:hover{color:#cfd6de;background:rgba(255,255,255,.06)}
+.g-tab.active{color:#1a1408;background:linear-gradient(160deg,#e8c98f,#c99f5e);border-color:transparent}
+.g-tab.active b{color:rgba(26,20,8,.6)}
+.g-close{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;
+  display:grid;place-items:center;font-family:inherit;transition:all .2s;
+}
+.g-close:hover{color:#fff;background:rgba(255,255,255,.09);border-color:var(--line-2)}
+.g-grid{
+  flex:1;overflow-y:auto;overflow-x:hidden;display:grid;align-content:start;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:18px 28px 30px;
+}
+.g-grid::-webkit-scrollbar{width:6px}
+.g-grid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:4px}
+.g-card{
+  position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;padding:0;
+  border:1px solid var(--line);background:#11151b;cursor:pointer;
+  transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s;
+  animation:gIn .3s ease both;
+}
+.g-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.g-card:hover{transform:translateY(-2px);border-color:rgba(210,171,108,.55);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.g-card:hover img{transform:scale(1.045)}
+.g-meta{
+  position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;pointer-events:none;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(transparent,rgba(5,7,10,.84));font-size:11px;color:#e9e7e2;
+}
+.g-meta span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-tag{
+  flex:0 0 auto;font-size:9.5px;letter-spacing:.06em;padding:2px 6px;border-radius:5px;
+  border:1px solid var(--line-2);color:var(--muted);background:rgba(10,13,17,.55);
+}
+.g-tag.sun{color:var(--gold-2);border-color:rgba(210,171,108,.38)}
+.g-tag.cloud{color:#aebbc8;border-color:rgba(174,187,200,.32)}
+.g-tag.dusk{color:#ffb37a;border-color:rgba(255,150,90,.38)}
+
+/* 顶部实景入口：进页面第一眼就能看到 */
+.topbar .chip.g-entry{
+  cursor:pointer;font-family:inherit;color:var(--gold-2);
+  border-color:rgba(210,171,108,.45);
+  background:linear-gradient(160deg,rgba(210,171,108,.2),rgba(210,171,108,.05));
+  animation:gEntryGlow 2.6s ease-in-out 3;
+}
+.chip.g-entry svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chip.g-entry b{font-weight:600;font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(210,171,108,.24);color:var(--gold-2)}
+.chip.g-entry:hover{color:#1a1408;background:linear-gradient(160deg,#e8c98f,#c99f5e);border-color:transparent}
+.chip.g-entry:hover b{background:rgba(26,20,8,.18);color:#1a1408}
+.chip.g-entry.on{color:#1a1408;background:linear-gradient(160deg,#e8c98f,#c99f5e);border-color:transparent}
+.chip.g-entry.on b{background:rgba(26,20,8,.18);color:#1a1408}
+@keyframes gEntryGlow{0%,100%{box-shadow:0 0 0 0 rgba(210,171,108,0)}50%{box-shadow:0 0 20px 1px rgba(210,171,108,.38)}}
+/* 矮窗口时左侧导航可滚动，保证「实景」入口不被裁掉 */
+.rail{max-height:calc(100vh - 104px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+
+.g-viewer{
+  position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
+  padding:56px 76px;background:rgba(4,6,9,.985);animation:gFade .18s ease;
+}
+.g-viewer.open{display:flex}
+.g-stage{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.g-stage img{
+  max-width:calc(100vw - 168px);max-height:calc(100vh - 148px);object-fit:contain;
+  border-radius:8px;background:#0a0d11;box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.g-stage figcaption{display:flex;gap:12px;align-items:baseline;font-size:11.5px;color:var(--muted)}
+.g-stage figcaption b{color:var(--txt);font-weight:500;font-size:13px}
+.g-nav{
+  position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;
+  border-radius:12px;border:1px solid var(--line);background:rgba(17,21,27,.82);
+  color:var(--txt);font-size:24px;line-height:1;cursor:pointer;font-family:inherit;
+  transition:all .2s;backdrop-filter:blur(10px);
+}
+.g-nav:hover{background:rgba(210,171,108,.18);border-color:rgba(210,171,108,.45)}
+.g-nav.prev{left:18px}
+.g-nav.next{right:18px}
+.g-vclose{
+  position:absolute;right:18px;top:16px;width:34px;height:34px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(17,21,27,.82);color:var(--muted);
+  cursor:pointer;display:grid;place-items:center;font-family:inherit;transition:all .2s;
+}
+.g-vclose:hover{color:#fff;background:rgba(255,255,255,.1)}
+@media (max-width:720px){
+  .g-head{padding:16px 16px 12px}
+  .g-grid{padding:12px 14px 22px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+  .g-viewer{padding:48px 10px}
+  .g-stage img{max-width:calc(100vw - 20px);max-height:calc(100vh - 132px)}
+  .g-nav{display:none}
+}
+</style>
+<script>
+window.__errs = [];
+window.addEventListener('error', function (e) {
+  window.__errs.push((e.message || 'error') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || 0));
+  var b = document.getElementById('errbox');
+  if (b) { b.style.display = 'block'; b.textContent = '脚本错误：' + window.__errs.join('  |  '); }
+});
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="viewport"><canvas id="scene"></canvas></div>
+  <div id="labels" class="labels"></div>
+
+  <!-- 顶部品牌 -->
+  <header class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 33V17.2L20 6l14 11.2V33" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M14 33V22h12v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M20 6v9" stroke="currentColor" stroke-width="2.2"/>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1>好房子 · 三维可视化系统</h1>
+      <p>现代简约住宅 <span class="dot"></span> 12.0m × 9.0m <span class="dot"></span> 建筑面积 216㎡ <span class="dot"></span> 建筑高度 7.2m</p>
+    </div>
+  </header>
+
+  <!-- 顶部右侧状态 -->
+  <div class="topbar">
+    <button class="chip g-entry" id="btnGalleryTop" title="建筑摄影实景图集（13 张 Cycles 渲染）">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20V19H4z"/><circle cx="12" cy="13.2" r="3.1"/></svg>
+      实景图集 <b>13</b>
+    </button>
+    <div class="chip live"><i class="pulse"></i> 数字孪生 · 已同步</div>
+    <div class="chip" id="clock">--:--</div>
+    <div class="chip mono" id="fps">-- FPS</div>
+  </div>
+
+  <!-- 左侧主导航 -->
+  <nav class="rail" id="rail">
+    <button class="rail-btn active" data-theme="overview">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.6V21h14V9.6"/><path d="M10 21v-6h4v6"/></svg>
+      <span>概览</span>
+    </button>
+    <button class="rail-btn" data-theme="safety">
+      <svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.4 3 7.9 7 9 4-1.1 7-4.6 7-9V6l-7-3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg>
+      <span>安全</span>
+    </button>
+    <button class="rail-btn" data-theme="comfort">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      <span>舒适</span>
+    </button>
+    <button class="rail-btn" data-theme="green">
+      <svg viewBox="0 0 24 24"><path d="M20 4c0 9-5.4 13-10 13a5 5 0 0 1 0-10c4 0 6-4 10-3Z"/><path d="M4 21c1.6-4.4 4.2-7 8-8.6"/></svg>
+      <span>绿色</span>
+    </button>
+    <button class="rail-btn" data-theme="smart">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      <span>智慧</span>
+    </button>
+    <div class="rail-sep"></div>
+    <button class="rail-btn tool" id="btnTour">
+      <svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><circle cx="12" cy="12" r="2.6"/></svg>
+      <span>漫游</span>
+    </button>
+    <div class="rail-sep"></div>
+    <button class="rail-btn tool" id="btnGallery" title="建筑摄影实景图集">
+      <svg viewBox="0 0 24 24"><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20V19H4z"/><circle cx="12" cy="13.2" r="3.1"/></svg>
+      <span>实景</span>
+    </button>
+  </nav>
+
+  <!-- 右侧面板 -->
+  <aside class="panel" id="panel">
+    <div class="panel-inner" id="panelBody"></div>
+  </aside>
+
+  <!-- 底部控制坞 -->
+  <div class="dock" id="dock"></div>
+
+  <!-- 左下提示 -->
+  <div class="hint">
+    <span><b>左键拖拽</b> 旋转</span>
+    <span><b>滚轮</b> 缩放</span>
+    <span><b>右键</b> 平移</span>
+    <span><b>点击构件</b> 查看详情</span>
+  </div>
+
+  <!-- 场景提示 toast -->
+  <div class="toast" id="toast"></div>
+
+  <div id="errbox" class="errbox"></div>
+
+  <!-- 载入 -->
+  <div class="loading" id="loading">
+    <div class="load-house">
+      <svg viewBox="0 0 120 96">
+        <path class="l1" d="M8 92V46L60 8l52 38v46"/>
+        <path class="l2" d="M32 92V60h56v32"/>
+        <path class="l3" d="M32 60h56M60 8v52"/>
+      </svg>
+    </div>
+    <div class="load-title">好房子 · 三维可视化系统</div>
+    <div class="load-sub">正在载入 Blender 精修模型与场景数据</div>
+    <div class="load-bar"><i id="loadBar"></i></div>
+  </div>
+
+  <!-- 建筑摄影实景图集（与三维场景一体的内嵌视图） -->
+  <section id="gallery" aria-hidden="true" aria-label="建筑摄影实景图集">
+    <header class="g-head">
+      <div class="g-title">
+        <p class="g-eyebrow">Cycles · 1280×800 · 110 SPP · GPU OptiX</p>
+        <h2>建筑摄影实景图集</h2>
+        <p class="g-sub">13 张成图 · 晴天 / 阴天 / 黄昏 · 点击查看大图，← → 切换</p>
+      </div>
+      <div class="g-tabs" id="gTabs">
+        <button class="g-tab active" data-cat="all">全部 <b>13</b></button>
+        <button class="g-tab" data-cat="ext">室外 <b>7</b></button>
+        <button class="g-tab" data-cat="int">室内 <b>5</b></button>
+        <button class="g-tab" data-cat="land">景观 <b>1</b></button>
+      </div>
+      <button class="g-close" id="gClose" aria-label="关闭图集">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </header>
+    <div class="g-grid" id="gGrid"></div>
+    <div class="g-viewer" id="gViewer" aria-hidden="true">
+      <button class="g-nav prev" id="gPrev" aria-label="上一张">‹</button>
+      <figure class="g-stage">
+        <img id="gImage" alt="" />
+        <figcaption><b id="gCap"></b><span id="gMeta"></span></figcaption>
+      </figure>
+      <button class="g-nav next" id="gNext" aria-label="下一张">›</button>
+      <button class="g-vclose" id="gVClose" aria-label="关闭大图">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+  </section>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="src/materials.js"></script>
+<script src="src/lib.props.js"></script>
+<script src="src/spatial-fixes.js"></script>
+<script src="src/furniture.js"></script>
+<script src="src/person.js"></script>
+<script src="src/effects.js"></script>
+<script>
+  // 内嵌模型数据只在 file:// 需要（浏览器禁止本地页面 XHR 读 .glb）；
+  // 走 http 时省掉这 7.4 MB，直接 fetch 5.5 MB 的 .glb。
+  if (location.protocol === 'file:') {
+    document.write('<script src="models/house_inline.js"><\/script>');
+    document.write('<script src="models/site_inline.js"><\/script>');
+  }
+</script>
+<script src="src/model-glb.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/themes.js"></script>
+<script src="src/validator.js"></script>
+<script src="src/main.js"></script>
+<script src="src/site-glb.js"></script>
+<script src="src/vegetation.js"></script>
+<script src="src/curation.js"></script>
+<script src="src/lighting.js"></script>
+<script>
+/* ============================================================
+   建筑摄影实景图集 —— 内嵌视图（无独立页面/模块）
+   ============================================================ */
+(function () {
+  var DATA = [
+    { t:'正立面 45°', cat:'ext', env:'晴天', e:'sun', img:'renders/exterior/E01_front34_day.jpg', th:'renders/exterior/E01_front34_day.jpg' },
+    { t:'正立面', cat:'ext', env:'晴天', e:'sun', img:'renders/exterior/E02_front_elev.jpg', th:'renders/exterior/E02_front_elev.jpg' },
+    { t:'入口近景', cat:'ext', env:'晴天', e:'sun', img:'renders/exterior/E03_entry_day.jpg', th:'renders/exterior/E03_entry_day.jpg' },
+    { t:'背立面 45°', cat:'ext', env:'晴天', e:'sun', img:'renders/exterior/E04_rear34_day.jpg', th:'renders/exterior/E04_rear34_day.jpg' },
+    { t:'庭院', cat:'land', env:'晴天', e:'sun', img:'renders/exterior/E05_courtyard_day.jpg', th:'renders/exterior/E05_courtyard_day.jpg' },
+    { t:'鸟瞰', cat:'ext', env:'晴天', e:'sun', img:'renders/exterior/E06_aerial_day.jpg', th:'renders/exterior/E06_aerial_day.jpg' },
+    { t:'正立面 45°', cat:'ext', env:'黄昏', e:'dusk', img:'renders/exterior/E07_front34_sunset.jpg', th:'renders/exterior/E07_front34_sunset.jpg' },
+    { t:'正立面 45°', cat:'ext', env:'阴天', e:'cloud', img:'renders/exterior/E08_front34_cloudy.jpg', th:'renders/exterior/E08_front34_cloudy.jpg' },
+    { t:'客厅', cat:'int', env:'晴天', e:'sun', img:'renders/interior/I01_living.jpg', th:'renders/interior/I01_living.jpg' },
+    { t:'餐厅', cat:'int', env:'晴天', e:'sun', img:'renders/interior/I02_dining.jpg', th:'renders/interior/I02_dining.jpg' },
+    { t:'厨房', cat:'int', env:'晴天', e:'sun', img:'renders/interior/I03_kitchen.jpg', th:'renders/interior/I03_kitchen.jpg' },
+    { t:'一层卧室', cat:'int', env:'晴天', e:'sun', img:'renders/interior/I04_bedroom.jpg', th:'renders/interior/I04_bedroom.jpg' },
+    { t:'卫生间', cat:'int', env:'晴天', e:'sun', img:'renders/interior/I05_bathroom.jpg', th:'renders/interior/I05_bathroom.jpg' }
+  ];
+
+  var gallery = document.getElementById('gallery');
+  var grid    = document.getElementById('gGrid');
+  var viewer  = document.getElementById('gViewer');
+  var gImage  = document.getElementById('gImage');
+  var gCap    = document.getElementById('gCap');
+  var gMeta   = document.getElementById('gMeta');
+  var btnOpen = document.getElementById('btnGallery');
+  var btnTop  = document.getElementById('btnGalleryTop');
+  var shown   = DATA.slice();
+  var idx     = 0;
+  var cat     = 'all';
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderGrid() {
+    shown = cat === 'all' ? DATA.slice() : DATA.filter(function (d) { return d.cat === cat; });
+    grid.innerHTML = shown.map(function (d, i) {
+      return '<button class="g-card" data-i="' + i + '" style="animation-delay:' + Math.min(i * 26, 260) + 'ms">' +
+        '<img loading="lazy" src="' + d.th + '" alt="' + esc(d.t + ' · ' + d.env) + '">' +
+        '<span class="g-meta"><span>' + esc(d.t) + '</span>' +
+        '<span class="g-tag ' + d.e + '">' + esc(d.env) + '</span></span></button>';
+    }).join('');
+  }
+
+  function openViewer(i) {
+    idx = (i + shown.length) % shown.length;
+    var d = shown[idx];
+    gImage.src = d.img;
+    gImage.alt = d.t + ' · ' + d.env;
+    gCap.textContent = d.t;
+    gMeta.textContent = d.env + ' · ' + (idx + 1) + ' / ' + shown.length + ' · 1920×1080 · 128 SPP';
+    viewer.classList.add('open');
+    viewer.setAttribute('aria-hidden', 'false');
+    [idx - 1, idx + 1].forEach(function (n) {
+      var nd = shown[(n + shown.length) % shown.length];
+      if (nd) { var im = new Image(); im.src = nd.img; }
+    });
+  }
+
+  function closeViewer() {
+    viewer.classList.remove('open');
+    viewer.setAttribute('aria-hidden', 'true');
+  }
+
+  function setEntry(on) {
+    btnOpen.classList.toggle('active', on);
+    if (btnTop) btnTop.classList.toggle('on', on);
+  }
+
+  function openGallery() {
+    gallery.classList.add('open');
+    gallery.setAttribute('aria-hidden', 'false');
+    setEntry(true);
+    renderGrid();
+    try { history.replaceState(null, '', '#gallery'); } catch (e) {}
+  }
+
+  function closeGallery() {
+    closeViewer();
+    gallery.classList.remove('open');
+    gallery.setAttribute('aria-hidden', 'true');
+    setEntry(false);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+
+  function toggleGallery() {
+    if (gallery.classList.contains('open')) { closeGallery(); } else { openGallery(); }
+  }
+
+  btnOpen.addEventListener('click', toggleGallery);
+  if (btnTop) btnTop.addEventListener('click', toggleGallery);
+  document.getElementById('gClose').addEventListener('click', closeGallery);
+  document.getElementById('gVClose').addEventListener('click', closeViewer);
+  document.getElementById('gPrev').addEventListener('click', function () { openViewer(idx - 1); });
+  document.getElementById('gNext').addEventListener('click', function () { openViewer(idx + 1); });
+
+  document.getElementById('gTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.g-tab');
+    if (!b) return;
+    cat = b.dataset.cat;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('active', x === b); });
+    closeViewer();
+    renderGrid();
+    grid.scrollTop = 0;
+  });
+
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest('.g-card');
+    if (card) openViewer(parseInt(card.dataset.i, 10));
+  });
+
+  viewer.addEventListener('click', function (e) {
+    if (e.target === viewer) closeViewer();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!gallery.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      if (viewer.classList.contains('open')) closeViewer(); else closeGallery();
+    } else if (viewer.classList.contains('open')) {
+      if (e.key === 'ArrowLeft')  openViewer(idx - 1);
+      if (e.key === 'ArrowRight') openViewer(idx + 1);
+    }
+  });
+
+  var m = location.hash.match(/^#gallery(?:\/(\d+))?$/);
+  if (m) {
+    openGallery();
+    if (m[1]) openViewer(parseInt(m[1], 10) - 1);
+  }
+})();
+</script>
+</body>
+</html>

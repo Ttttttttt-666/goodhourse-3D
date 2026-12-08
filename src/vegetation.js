@@ -1,0 +1,369 @@
+/* ============================================================
+   vegetation.js — 程序化乔木（纯 three.js，不依赖外部资产）
+   ------------------------------------------------------------
+   site_web.glb 里的 6 棵 tree_small_02 在网页端缩放/材质失真：
+   树干被拉成尖锥、叶片透明排序后只剩稀疏碎点。这里直接隐藏旧树，
+   按同一批锚点重建带真实分枝结构 + 叶片卡片树冠的乔木。
+   ============================================================ */
+(function () {
+  'use strict';
+  var T = window.THREE;
+  var HV = (window.HV = window.HV || {});
+  if (!T) return;
+
+  var tries = 0;
+
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------------- 纹理 ---------------- */
+  function leafTexture(seed) {
+    var S = 256, c = document.createElement('canvas');
+    c.width = c.height = S;
+    var x = c.getContext('2d');
+    var r = rng(seed);
+    x.clearRect(0, 0, S, S);
+    for (var i = 0; i < 38; i++) {
+      var a = r() * Math.PI * 2;
+      var rad = Math.sqrt(r()) * S * 0.40;
+      var px = S / 2 + Math.cos(a) * rad;
+      var py = S / 2 + Math.sin(a) * rad;
+      var w = 7 + r() * 12;
+      var h = w * (0.38 + r() * 0.22);
+      var hue = 86 + r() * 44;
+      var sat = 24 + r() * 24;
+      var li = 13 + r() * 16;
+      x.save();
+      x.translate(px, py);
+      x.rotate(r() * Math.PI);
+      var g = x.createLinearGradient(-w, -h, w, h);
+      g.addColorStop(0, 'hsl(' + hue + ',' + sat + '%,' + (li + 9) + '%)');
+      g.addColorStop(1, 'hsl(' + hue + ',' + sat + '%,' + (li - 5) + '%)');
+      x.fillStyle = g;
+      x.beginPath();
+      x.ellipse(0, 0, w, h, 0, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+    }
+    // 少量细枝，避免卡片像孤立色块
+    x.strokeStyle = 'rgba(62,54,38,0.75)';
+    x.lineWidth = 1.6;
+    for (var k = 0; k < 5; k++) {
+      var ang = r() * Math.PI * 2;
+      x.beginPath();
+      x.moveTo(S / 2, S / 2);
+      x.lineTo(S / 2 + Math.cos(ang) * S * (0.18 + r() * 0.2), S / 2 + Math.sin(ang) * S * (0.18 + r() * 0.2));
+      x.stroke();
+    }
+    var tex = new T.CanvasTexture(c);
+    tex.encoding = T.sRGBEncoding;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function barkTexture() {
+    var W = 128, H = 256, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    x.fillStyle = '#5d4b39';
+    x.fillRect(0, 0, W, H);
+    var r = rng(31);
+    for (var i = 0; i < 90; i++) {
+      var px = r() * W, w = 1 + r() * 4, l = 0.10 + r() * 0.25;
+      x.strokeStyle = r() > 0.5 ? 'rgba(38,29,20,' + l + ')' : 'rgba(120,101,78,' + l + ')';
+      x.lineWidth = w;
+      x.beginPath();
+      x.moveTo(px, -10);
+      x.bezierCurveTo(px + (r() - 0.5) * 12, H * 0.35, px + (r() - 0.5) * 12, H * 0.7, px + (r() - 0.5) * 8, H + 10);
+      x.stroke();
+    }
+    for (var j = 0; j < 700; j++) {
+      var gx = r() * W, gy = r() * H;
+      x.fillStyle = 'rgba(' + (30 + (r() * 50 | 0)) + ',' + (24 + (r() * 36 | 0)) + ',' + (16 + (r() * 26 | 0)) + ',' + (0.12 + r() * 0.3) + ')';
+      x.fillRect(gx, gy, 1 + r() * 2, 1 + r() * 4);
+    }
+    var tex = new T.CanvasTexture(c);
+    tex.encoding = T.sRGBEncoding;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    return tex;
+  }
+
+  function shadowTexture() {
+    var S = 128, c = document.createElement('canvas');
+    c.width = c.height = S;
+    var x = c.getContext('2d');
+    var g = x.createRadialGradient(S / 2, S / 2, 2, S / 2, S / 2, S / 2);
+    g.addColorStop(0, 'rgba(255,255,255,0.82)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.42)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, S, S);
+    var tex = new T.CanvasTexture(c);
+    tex.encoding = T.sRGBEncoding;
+    return tex;
+  }
+
+  /* ---------------- 几何合并 ---------------- */
+  function mergeParts(parts) {
+    var pos = [], nor = [], uv = [];
+    parts.forEach(function (p) {
+      var g = p.geo.index ? p.geo.toNonIndexed() : p.geo.clone();
+      g.applyMatrix4(p.matrix);
+      var pa = g.attributes.position.array, na = g.attributes.normal.array, ua = g.attributes.uv ? g.attributes.uv.array : null;
+      for (var i = 0; i < pa.length; i++) pos.push(pa[i]);
+      for (var j = 0; j < na.length; j++) nor.push(na[j]);
+      if (ua) for (var k = 0; k < ua.length; k++) uv.push(ua[k]);
+      g.dispose();
+    });
+    var geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    if (uv.length) geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    return geo;
+  }
+
+  /* ---------------- 单棵树 ---------------- */
+  var LEAF_TEX = null, BARK_TEX = null, SHADOW_TEX = null;
+  var barkMat = null, leafMat = null, depthMat = null;
+
+  function initMaterials() {
+    if (leafMat) return;
+    LEAF_TEX = leafTexture(7);
+    BARK_TEX = barkTexture();
+    SHADOW_TEX = shadowTexture();
+    leafMat = new T.MeshStandardMaterial({
+      map: LEAF_TEX, color: 0xffffff, roughness: 0.9, metalness: 0,
+      alphaTest: 0.42, transparent: false, side: T.DoubleSide
+    });
+    leafMat.envMapIntensity = 0.3;
+    depthMat = new T.MeshDepthMaterial({
+      depthPacking: T.RGBADepthPacking, map: LEAF_TEX, alphaTest: 0.42
+    });
+    barkMat = new T.MeshStandardMaterial({
+      map: BARK_TEX, color: 0xa99782, roughness: 0.94, metalness: 0
+    });
+    barkMat.envMapIntensity = 0.55;
+  }
+
+  var UP = new T.Vector3(0, 1, 0);
+
+  function buildTree(opts) {
+    initMaterials();
+    var r = rng(opts.seed);
+    var s = opts.scale || 1;
+    var group = new T.Group();
+    group.name = 'VEG_TREE';
+    var parts = [];
+    var tips = [];
+
+    var branches = 0;
+    function addSeg(p0, p1, r0, r1) {
+      branches++;
+      var dir = new T.Vector3().subVectors(p1, p0);
+      var len = dir.length();
+      if (len < 0.02) return;
+      dir.normalize();
+      var geo = new T.CylinderGeometry(Math.max(0.008, r1), Math.max(0.01, r0), len, 7, 1, true);
+      var q = new T.Quaternion().setFromUnitVectors(UP, dir);
+      var m = new T.Matrix4().compose(
+        new T.Vector3().addVectors(p0, p1).multiplyScalar(0.5), q, new T.Vector3(1, 1, 1)
+      );
+      parts.push({ geo: geo, matrix: m });
+    }
+
+    function spread(dir, angle, roll) {
+      var axis = new T.Vector3().crossVectors(dir, UP);
+      if (axis.lengthSq() < 1e-4) axis.set(1, 0, 0);
+      axis.normalize().applyAxisAngle(dir, roll);
+      return dir.clone().applyAxisAngle(axis, angle).normalize();
+    }
+
+    // 主干：略带倾斜
+    var p = new T.Vector3(0, 0, 0);
+    var dir = new T.Vector3((r() - 0.5) * 0.14, 1, (r() - 0.5) * 0.14).normalize();
+    var trunkH = (opts.trunk || 3.0) * s;
+    var rad0 = 0.25 * s;
+    var nSeg = 4;
+    for (var i = 0; i < nSeg; i++) {
+      var len = trunkH / nSeg * (1 - i * 0.05);
+      var p1 = p.clone().addScaledVector(dir, len);
+      addSeg(p, p1, rad0, rad0 * 0.80);
+      p = p1;
+      rad0 *= 0.80;
+    }
+    // 根部扩张
+    var flare = new T.CylinderGeometry(rad0 * 1.5, rad0 * 3.2, 0.38 * s, 9, 1, true);
+    parts.push({ geo: flare, matrix: new T.Matrix4().makeTranslation(0, 0.17 * s, 0) });
+
+    // 主枝 + 二级枝 + 树冠团
+    var crownBase = p.clone();
+    var nMain = 6;
+    for (var b = 0; b < nMain; b++) {
+      var t = b / (nMain - 1);
+      var start = crownBase.clone().add(new T.Vector3((r() - 0.5) * 0.22 * s, -0.9 * s + t * 1.1 * s, (r() - 0.5) * 0.22 * s));
+      var out = new T.Vector3(Math.cos(b * 2.1 + r()), 0.85 + r() * 0.55, Math.sin(b * 2.1 + r())).normalize();
+      var L = (1.30 + r() * 0.95) * s;
+      var end = start.clone().addScaledVector(out, L);
+      addSeg(start, end, rad0 * 1.4, rad0 * 0.85);
+      tips.push({ p: end, r: (0.62 + r() * 0.38) * s });
+
+      for (var k = 0; k < 2; k++) {
+        var d2 = spread(out, (0.45 + r() * 0.5), r() * Math.PI * 2);
+        var e2 = end.clone().addScaledVector(d2, L * (0.5 + r() * 0.25));
+        addSeg(end, e2, rad0 * 0.85, rad0 * 0.42);
+        tips.push({ p: e2, r: (0.5 + r() * 0.34) * s });
+      }
+      // 顶部直立枝
+      if (t > 0.5) {
+        var up2 = new T.Vector3((r() - 0.5) * 0.6, 1, (r() - 0.5) * 0.6).normalize();
+        var e3 = start.clone().addScaledVector(up2, L * 0.95);
+        addSeg(start, e3, rad0 * 0.95, rad0 * 0.34);
+        tips.push({ p: e3, r: (0.5 + r() * 0.32) * s });
+      }
+    }
+
+    var trunk = new T.Mesh(mergeParts(parts), barkMat);
+    trunk.castShadow = true;
+    trunk.receiveShadow = true;
+    trunk.name = 'VEG_TRUNK';
+    group.add(trunk);
+
+    // 叶片卡片
+    var cards = [];
+    var dummy = new T.Object3D();
+    var col = new T.Color();
+    var total = 0;
+    tips.forEach(function (tp) {
+      var n = Math.round((opts.density || 120) * (tp.r / s) * (0.8 + r() * 0.4));
+      total += n;
+    });
+    var inst = new T.InstancedMesh(new T.PlaneGeometry(0.58, 0.58, 1, 1), leafMat, total);
+    inst.name = 'VEG_LEAVES';
+    inst.castShadow = true;
+    inst.receiveShadow = true;
+    inst.frustumCulled = false;
+    inst.customDepthMaterial = depthMat;
+
+    var idx = 0;
+    tips.forEach(function (tp) {
+      var n = Math.round((opts.density || 120) * (tp.r / s) * (0.8 + r() * 0.4));
+      if (!isFinite(tp.p.x) || !isFinite(tp.p.y) || !isFinite(tp.p.z) || !isFinite(tp.r)) {
+        console.warn('[vegetation] bad tip', tp.p, tp.r);
+        return;
+      }
+      for (var i = 0; i < n; i++) {
+        // 球内偏外壳采样，树冠更蓬松
+        var v = new T.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1);
+        if (v.lengthSq() > 1) { i--; continue; }
+        v.normalize().multiplyScalar(Math.pow(r(), 0.22));
+        v.multiplyScalar(tp.r * 1.18);
+        v.y *= 0.86;
+        dummy.position.copy(tp.p).add(v);
+        dummy.rotation.set(r() * Math.PI, r() * Math.PI, r() * Math.PI);
+        dummy.scale.setScalar(0.5 + r() * 0.5);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx, dummy.matrix);
+        var g1 = 0.42 + r() * 0.4;
+        col.setRGB(g1 * (0.74 + r() * 0.2), g1 * 0.97, g1 * (0.5 + r() * 0.16));
+        inst.setColorAt(idx, col);
+        idx++;
+      }
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    group.add(inst);
+
+    // 树根灌木（同一 InstancedMesh 之外补两个小草团，增加层次）
+    group.userData.crownR = (opts.crown || 2.2) * s;
+    group.userData.height = trunkH + 2.6 * s;
+    return group;
+  }
+
+  /* ---------------- 布置 ---------------- */
+  function place() {
+    var app = HV.app;
+    if (!app || !HV.siteLoaded) return false;
+    var scene = app.scene;
+    var site = null;
+    scene.traverse(function (o) { if (o.name === 'SITE_BLENDER') site = o; });
+    if (!site) return false;
+    if (HV._vegDone) return true;
+    HV._vegDone = true;
+
+    // 隐藏破损旧树（保留锚点位置）
+    var anchors = [];
+    site.updateMatrixWorld(true);
+    site.traverse(function (o) {
+      if (!/^TREE_\d+$/.test(o.name)) return;
+      var p = o.getWorldPosition(new T.Vector3());
+      anchors.push(p);
+      o.visible = false;
+    });
+
+    if (!anchors.length) return true;
+
+    initMaterials();
+    var trees = [];
+    var shadowItems = [];
+    anchors.sort(function (a, b) { return (a.z - b.z) || (a.x - b.x); });
+    anchors.forEach(function (p, i) {
+      var front = p.z > 9;
+      var g = buildTree({
+        seed: 1000 + i * 97,
+        scale: front ? 1.0 : (0.9 + (i % 3) * 0.08),
+        trunk: front ? 2.7 : 3.0,
+        crown: front ? 2.1 : 2.4,
+        density: 64
+      });
+      g.position.set(p.x, p.y, p.z);
+      g.rotation.y = i * 1.7 + 0.4;
+      scene.add(g);
+      trees.push(g);
+      shadowItems.push({ x: p.x, y: p.y + 0.012, z: p.z, w: 5.2 * (front ? 1 : 1.1), d: 5.2 * (front ? 1 : 1.1) });
+    });
+
+    HV.trees = trees;
+    HV.treeShadowItems = shadowItems;
+
+    // 树木接触阴影单独一批
+    var mat = new T.MeshBasicMaterial({
+      map: SHADOW_TEX, color: 0x000000, transparent: true, opacity: 0.34,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2
+    });
+    var inst = new T.InstancedMesh(new T.PlaneGeometry(1, 1), mat, shadowItems.length);
+    var d = new T.Object3D();
+    shadowItems.forEach(function (it, i) {
+      d.position.set(it.x, it.y, it.z);
+      d.rotation.x = -Math.PI / 2;
+      d.scale.set(it.w, it.d, 1);
+      d.updateMatrix();
+      inst.setMatrixAt(i, d.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    inst.renderOrder = 1;
+    inst.frustumCulled = false;
+    scene.add(inst);
+
+    console.log('[vegetation] rebuilt', trees.length, 'trees');
+    return true;
+  }
+
+  function boot() {
+    if (!window.THREE || !HV.app) {
+      if (++tries < 200) return setTimeout(boot, 250);
+      return;
+    }
+    if (place()) return;
+    if (++tries < 200) setTimeout(boot, 250);
+  }
+  boot();
+})();

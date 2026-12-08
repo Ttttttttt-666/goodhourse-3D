@@ -1,0 +1,2340 @@
+{
+ "version": 1,
+ "windows": [
+  {
+   "node": "HVW000_grp_2016",
+   "kind": "swing",
+   "sign": -1,
+   "width": 0.8599999999999999,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW001_grp_2166",
+   "kind": "slide",
+   "sign": 0,
+   "width": 0,
+   "base": -0.8450000000000001,
+   "delta": 0
+  },
+  {
+   "node": "HVW002_grp_2178",
+   "kind": "slide",
+   "sign": 0,
+   "width": 0,
+   "base": 0.845,
+   "delta": -1.5548000000000002
+  },
+  {
+   "node": "HVW003_grp_0495",
+   "kind": "swing",
+   "sign": -1,
+   "width": 1.2149999999999999,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW004_grp_0551",
+   "kind": "swing",
+   "sign": -1,
+   "width": 0.36999999999999994,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW005_grp_0601",
+   "kind": "slide",
+   "sign": 0,
+   "width": 0,
+   "base": -0.77,
+   "delta": 0
+  },
+  {
+   "node": "HVW006_grp_0613",
+   "kind": "slide",
+   "sign": 0,
+   "width": 0,
+   "base": 0.77,
+   "delta": -1.4168
+  },
+  {
+   "node": "HVW007_grp_0803",
+   "kind": "swing",
+   "sign": 1,
+   "width": 0.835,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW008_grp_0849",
+   "kind": "swing",
+   "sign": 1,
+   "width": 0.49500000000000005,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW009_grp_0891",
+   "kind": "slide",
+   "sign": 0,
+   "width": 0,
+   "base": -0.29499999999999993,
+   "delta": 0
+  },
+  {
+   "node": "HVW010_grp_0903",
+   "kind": "slide",
+   "sign": 0,
+   "width": 0,
+   "base": 0.29499999999999993,
+   "delta": -0.5427999999999998
+  },
+  {
+   "node": "HVW011_grp_0137",
+   "kind": "swing",
+   "sign": -1,
+   "width": 0.26499999999999996,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW012_grp_1005",
+   "kind": "swing",
+   "sign": -1,
+   "width": 0.21500000000000014,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW013_grp_0239",
+   "kind": "swing",
+   "sign": 1,
+   "width": 1.0899999999999999,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW014_grp_0287",
+   "kind": "swing",
+   "sign": 1,
+   "width": 0.8900000000000001,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW015_grp_0335",
+   "kind": "swing",
+   "sign": 1,
+   "width": 0.7149999999999999,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW016_grp_1089",
+   "kind": "swing",
+   "sign": 1,
+   "width": 1.0399999999999998,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW017_grp_1137",
+   "kind": "swing",
+   "sign": 1,
+   "width": 0.74,
+   "base": 0,
+   "delta": 0
+  },
+  {
+   "node": "HVW018_grp_1183",
+   "kind": "swing",
+   "sign": 1,
+   "width": 0.41499999999999987,
+   "base": 0,
+   "delta": 0
+  }
+ ],
+ "doors": [
+  {
+   "node": "HVD000_grp_2080",
+   "sign": 1
+  },
+  {
+   "node": "HVD001_grp_2092",
+   "sign": -1
+  },
+  {
+   "node": "HVD002_grp_0073",
+   "sign": -1
+  }
+ ],
+ "comps": [
+  {
+   "node": "HVC000_grp_2691",
+   "data": {
+    "type": "sensor",
+    "name": "独立式烟感探测器 SD-01",
+    "status": "ok",
+    "fn": "光电感应监测烟雾浓度，浓度超阈值 3 秒内本地声光报警并推送至住户终端。",
+    "maint": "每月自检一次，每 2 年更换电池，每 5 年更换整机。",
+    "loc": "一层"
+   },
+   "dot": "HVS000_mesh_2695"
+  },
+  {
+   "node": "HVC001_grp_2697",
+   "data": {
+    "type": "sensor",
+    "name": "独立式烟感探测器 SD-02",
+    "status": "ok",
+    "fn": "光电感应监测烟雾浓度，浓度超阈值 3 秒内本地声光报警并推送至住户终端。",
+    "maint": "每月自检一次，每 2 年更换电池，每 5 年更换整机。",
+    "loc": "一层"
+   },
+   "dot": "HVS001_mesh_2701"
+  },
+  {
+   "node": "HVC002_grp_2703",
+   "data": {
+    "type": "sensor",
+    "name": "独立式烟感探测器 SD-03",
+    "status": "ok",
+    "fn": "光电感应监测烟雾浓度，浓度超阈值 3 秒内本地声光报警并推送至住户终端。",
+    "maint": "每月自检一次，每 2 年更换电池，每 5 年更换整机。",
+    "loc": "一层"
+   },
+   "dot": "HVS002_mesh_2707"
+  },
+  {
+   "node": "HVC003_grp_4126",
+   "data": {
+    "type": "sensor",
+    "name": "独立式烟感探测器 SD-04",
+    "status": "ok",
+    "fn": "光电感应监测烟雾浓度，浓度超阈值 3 秒内本地声光报警并推送至住户终端。",
+    "maint": "每月自检一次，每 2 年更换电池，每 5 年更换整机。",
+    "loc": "二层"
+   },
+   "dot": "HVS003_mesh_4130"
+  },
+  {
+   "node": "HVC004_grp_4132",
+   "data": {
+    "type": "sensor",
+    "name": "独立式烟感探测器 SD-05",
+    "status": "ok",
+    "fn": "光电感应监测烟雾浓度，浓度超阈值 3 秒内本地声光报警并推送至住户终端。",
+    "maint": "每月自检一次，每 2 年更换电池，每 5 年更换整机。",
+    "loc": "二层"
+   },
+   "dot": "HVS004_mesh_4136"
+  },
+  {
+   "node": "HVC005_grp_2709",
+   "data": {
+    "type": "sensor",
+    "name": "可燃气体探测器 JT-GD01",
+    "status": "ok",
+    "fn": "实时监测天然气浓度，达到爆炸下限 8% 时联动切断燃气电磁阀并开启排风。",
+    "maint": "每半年用标准气体标定，传感器寿命 3 年。",
+    "loc": "厨房"
+   },
+   "dot": "HVS005_mesh_2713"
+  },
+  {
+   "node": "HVC006_grp_2715",
+   "data": {
+    "type": "valve",
+    "name": "燃气紧急切断阀 DN20",
+    "status": "ok",
+    "fn": "接收报警信号后 1 秒内自动关闭，亦可手动旋转 90° 切断气源。",
+    "maint": "每季度活动阀芯一次，防止结垢卡涩。",
+    "loc": "厨房"
+   }
+  },
+  {
+   "node": "HVC007_grp_2721",
+   "data": {
+    "type": "extinguisher",
+    "name": "手提式干粉灭火器 MFZ/ABC4",
+    "status": "ok",
+    "fn": "4kg 干粉，适用于 A/B/C 类火灾，射程 4m，位于疏散路径 15m 覆盖范围内。",
+    "maint": "压力表指针须在绿区；每 5 年水压试验，每 1 年称重检查。",
+    "loc": "一层玄关"
+   }
+  },
+  {
+   "node": "HVC008_grp_2727",
+   "data": {
+    "type": "extinguisher",
+    "name": "手提式干粉灭火器 MFZ/ABC4",
+    "status": "ok",
+    "fn": "4kg 干粉，适用于 A/B/C 类火灾，射程 4m，位于疏散路径 15m 覆盖范围内。",
+    "maint": "压力表指针须在绿区；每 5 年水压试验，每 1 年称重检查。",
+    "loc": "一层厨房"
+   }
+  },
+  {
+   "node": "HVC009_grp_6208",
+   "data": {
+    "type": "hydrant",
+    "name": "室外消火栓 DN100",
+    "status": "ok",
+    "fn": "提供 15L/s 消防供水，服务半径 120m，接口朝向消防车道。",
+    "maint": "每季度放水检查，冬季做保温处理。",
+    "loc": "前庭"
+   }
+  },
+  {
+   "node": "HVC010_grp_0429",
+   "data": {
+    "type": "light",
+    "name": "应急照明灯 + 疏散指示",
+    "status": "ok",
+    "fn": "断电后自动切换蓄电池供电，持续 ≥90min，指示最近疏散方向。",
+    "maint": "每月按试验按钮，每半年放电测试。",
+    "loc": "一层楼梯口"
+   },
+   "dot": "HVS010_mesh_0433"
+  },
+  {
+   "node": "HVC011_grp_1321",
+   "data": {
+    "type": "door",
+    "name": "乙级防火门 FM1021",
+    "status": "ok",
+    "fn": "耐火完整性 ≥1.0h，常闭式，闭门器自动复位，阻断楼梯间烟气。",
+    "maint": "每月检查闭门器与顺序器，禁止堆放杂物阻挡。",
+    "loc": "二层楼梯间"
+   }
+  },
+  {
+   "node": "HVC012_grp_1325",
+   "data": {
+    "type": "guard",
+    "name": "阳台玻璃栏板（防坠落）",
+    "status": "ok",
+    "fn": "高度 1100mm，钢化夹胶玻璃，可承受 1.0kN/m 水平荷载，防止儿童攀爬坠落。",
+    "maint": "每半年检查驳接爪螺栓扭矩与玻璃有无自爆裂纹。",
+    "loc": "二层阳台"
+   }
+  },
+  {
+   "node": "HVC013_grp_1329",
+   "data": {
+    "type": "window",
+    "name": "外窗安全限位器",
+    "status": "ok",
+    "fn": "开启宽度限制 100mm，兼顾通风与防坠落，可一键解锁满足逃生。",
+    "maint": "每年检查限位块磨损情况。",
+    "loc": "二层南向窗"
+   }
+  },
+  {
+   "node": "HVC014_grp_2733",
+   "data": {
+    "type": "power",
+    "name": "户内配电箱 + 漏电保护",
+    "status": "ok",
+    "fn": "总开关 63A，照明/插座/空调/厨房分路，30mA 漏电保护 0.1s 动作。",
+    "maint": "每月按试验按钮，每年检查接线端子温升。",
+    "loc": "一层玄关"
+   }
+  },
+  {
+   "node": "HVC015_grp_2430",
+   "data": {
+    "type": "lock",
+    "name": "智能门锁（指纹 / 密码 / NFC）",
+    "status": "ok",
+    "fn": "活体指纹识别 0.3s 开锁，虚位密码防窥，异常试开自动抓拍并推送。",
+    "maint": "每半年更换电池，定期更新指纹模板。",
+    "loc": "入户门"
+   },
+   "dot": "HVS015_mesh_2434"
+  }
+ ],
+ "lamps": [
+  {
+   "room": "living",
+   "base": 5.5,
+   "node": "HVL000_grp_2656",
+   "light": "HVLAMP000_",
+   "pos": [
+    -4.05,
+    3.05,
+    1.95
+   ],
+   "color": 16703672,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "dining",
+   "base": 4.5,
+   "node": "HVL001_grp_2663",
+   "light": "HVLAMP001_",
+   "pos": [
+    -4.15,
+    3.05,
+    -2.55
+   ],
+   "color": 16703672,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "kitchen",
+   "base": 4.2,
+   "node": "HVL002_grp_2670",
+   "light": "HVLAMP002_",
+   "pos": [
+    3.9,
+    3.05,
+    -3.2
+   ],
+   "color": 16708317,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "bed1",
+   "base": 3.6,
+   "node": "HVL003_grp_2677",
+   "light": "HVLAMP003_",
+   "pos": [
+    4.2,
+    3.05,
+    2.4
+   ],
+   "color": 16702640,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "bath1",
+   "base": 2.6,
+   "node": "HVL004_grp_2684",
+   "light": "HVLAMP004_",
+   "pos": [
+    4.2,
+    3.05,
+    -0.5
+   ],
+   "color": 15922942,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "hall",
+   "base": 3.2,
+   "node": "HVL005_grp_4077",
+   "light": "HVLAMP005_",
+   "pos": [
+    0,
+    6.65,
+    -1
+   ],
+   "color": 16703672,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "study",
+   "base": 3.2,
+   "node": "HVL006_grp_4084",
+   "light": "HVLAMP006_",
+   "pos": [
+    -3.9,
+    6.65,
+    -1.6
+   ],
+   "color": 16703672,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "bed2",
+   "base": 3.2,
+   "node": "HVL007_grp_4091",
+   "light": "HVLAMP007_",
+   "pos": [
+    -4.2,
+    6.65,
+    2.6
+   ],
+   "color": 16702640,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "bed3",
+   "base": 3.6,
+   "node": "HVL008_grp_4098",
+   "light": "HVLAMP008_",
+   "pos": [
+    4.2,
+    6.65,
+    1.6
+   ],
+   "color": 16702640,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "bath2",
+   "base": 2.8,
+   "node": "HVL009_grp_4105",
+   "light": "HVLAMP009_",
+   "pos": [
+    4.4,
+    6.65,
+    -2.4
+   ],
+   "color": 15922942,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "void",
+   "base": 2.4,
+   "node": "HVL010_grp_4112",
+   "light": "HVLAMP010_",
+   "pos": [
+    0.2,
+    6.65,
+    3.2
+   ],
+   "color": 16705220,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  },
+  {
+   "room": "corridor",
+   "base": 2.2,
+   "node": "HVL011_grp_4119",
+   "light": "HVLAMP011_",
+   "pos": [
+    0.3,
+    6.65,
+    -3.4
+   ],
+   "color": 16703672,
+   "intensity": 0,
+   "distance": 7,
+   "decay": 2
+  }
+ ],
+ "pv": "HVP000_grp_1495",
+ "furniture": [
+  {
+   "id": "FUR_LIVING_SOFA_01",
+   "name": "布艺沙发（2.1m）",
+   "room": "一层客厅",
+   "collection": "FURNITURE_LIVING",
+   "w": 2.173,
+   "h": 0.987,
+   "d": 1.064,
+   "pos": [
+    -5.38,
+    0.02,
+    2.26
+   ],
+   "meshes": 26,
+   "note": "棉麻软包，三人位，含抱枕与搭毯"
+  },
+  {
+   "id": "FUR_LIVING_RUG_01",
+   "name": "羊毛地毯",
+   "room": "一层客厅",
+   "collection": "FURNITURE_LIVING",
+   "w": 3.33,
+   "h": 0.012,
+   "d": 2.43,
+   "pos": [
+    -4.2,
+    0.02,
+    2.1
+   ],
+   "meshes": 5,
+   "note": "手工羊毛，包边"
+  },
+  {
+   "id": "FUR_LIVING_CTABLE_01",
+   "name": "实木茶几",
+   "room": "一层客厅",
+   "collection": "FURNITURE_LIVING",
+   "w": 1.12,
+   "h": 0.546,
+   "d": 0.64,
+   "pos": [
+    -3.98,
+    0.02,
+    2.26
+   ],
+   "meshes": 18,
+   "note": "白橡木，含书/托盘/器皿"
+  },
+  {
+   "id": "FUR_LIVING_CHAIR_01",
+   "name": "休闲单椅",
+   "room": "一层客厅",
+   "collection": "FURNITURE_LIVING",
+   "w": 0.831,
+   "h": 0.992,
+   "d": 0.945,
+   "pos": [
+    -3.45,
+    0.02,
+    1.22
+   ],
+   "meshes": 12,
+   "note": "羊羔绒环抱单椅"
+  },
+  {
+   "id": "FUR_LIVING_MEDIA_01",
+   "name": "电视隔断墙与影音柜",
+   "room": "一层客厅",
+   "collection": "FURNITURE_LIVING",
+   "w": 0.516,
+   "h": 2.009,
+   "d": 1.9,
+   "pos": [
+    -1.98,
+    0.02,
+    2
+   ],
+   "meshes": 28,
+   "note": "胡桃木格栅 + 悬挑矮柜 + 电视"
+  },
+  {
+   "id": "FUR_LIVING_LAMP_01",
+   "name": "落地灯",
+   "room": "一层客厅",
+   "collection": "FURNITURE_LIVING",
+   "w": 0.38,
+   "h": 1.65,
+   "d": 0.38,
+   "pos": [
+    -5.62,
+    0.02,
+    0.86
+   ],
+   "meshes": 6,
+   "note": "亚麻灯罩 + 黑色灯杆"
+  },
+  {
+   "id": "DEC_LIVING_CURTAIN_01",
+   "name": "客厅窗帘 A",
+   "room": "一层客厅",
+   "collection": "DECORATION",
+   "w": 0.34,
+   "h": 2.606,
+   "d": 0.052,
+   "pos": [
+    -4.93,
+    0.12,
+    4.32
+   ],
+   "meshes": 8,
+   "note": "棉麻褶皱帘，双层轨道"
+  },
+  {
+   "id": "DEC_LIVING_CURTAIN_02",
+   "name": "客厅窗帘 B",
+   "room": "一层客厅",
+   "collection": "DECORATION",
+   "w": 0.34,
+   "h": 2.606,
+   "d": 0.052,
+   "pos": [
+    -2.83,
+    0.12,
+    4.32
+   ],
+   "meshes": 8,
+   "note": "棉麻褶皱帘，双层轨道"
+  },
+  {
+   "id": "DEC_LIVING_ART_01",
+   "name": "装饰画（抽象）",
+   "room": "一层客厅",
+   "collection": "DECORATION",
+   "w": 0.86,
+   "h": 1.06,
+   "d": 0.032,
+   "pos": [
+    -5.88,
+    1.64,
+    1.95
+   ],
+   "meshes": 3,
+   "note": "框 86×106"
+  },
+  {
+   "id": "DEC_LIVING_PLANT_01",
+   "name": "客厅绿植",
+   "room": "一层客厅",
+   "collection": "DECORATION",
+   "w": 0.333,
+   "h": 0.849,
+   "d": 0.399,
+   "pos": [
+    -4.78,
+    0.02,
+    3.92
+   ],
+   "meshes": 82,
+   "note": "琴叶榕"
+  },
+  {
+   "id": "DEC_LIVING_BOOKS_01",
+   "name": "茶几书册",
+   "room": "一层客厅",
+   "collection": "DECORATION",
+   "w": 0.254,
+   "h": 0.082,
+   "d": 0.176,
+   "pos": [
+    -3.7,
+    0.467,
+    2.02
+   ],
+   "meshes": 3,
+   "note": "画册 3 册"
+  },
+  {
+   "id": "FUR_DINING_TABLE_01",
+   "name": "六人餐桌",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 1.924,
+   "h": 0.761,
+   "d": 0.974,
+   "pos": [
+    -4.15,
+    0.02,
+    -2.55
+   ],
+   "meshes": 7,
+   "note": "白橡木 1.9×0.95"
+  },
+  {
+   "id": "FUR_DINING_CHAIR_01",
+   "name": "餐椅 1",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 0.465,
+   "h": 0.885,
+   "d": 0.493,
+   "pos": [
+    -4.75,
+    0.02,
+    -3.42
+   ],
+   "meshes": 10,
+   "note": "曲木靠背 + 皮革坐垫"
+  },
+  {
+   "id": "FUR_DINING_CHAIR_02",
+   "name": "餐椅 2",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 0.465,
+   "h": 0.885,
+   "d": 0.493,
+   "pos": [
+    -4.15,
+    0.02,
+    -3.42
+   ],
+   "meshes": 10,
+   "note": "曲木靠背 + 皮革坐垫"
+  },
+  {
+   "id": "FUR_DINING_CHAIR_03",
+   "name": "餐椅 3",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 0.465,
+   "h": 0.885,
+   "d": 0.493,
+   "pos": [
+    -3.55,
+    0.02,
+    -3.42
+   ],
+   "meshes": 10,
+   "note": "曲木靠背 + 皮革坐垫"
+  },
+  {
+   "id": "FUR_DINING_CHAIR_04",
+   "name": "餐椅 4",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 0.465,
+   "h": 0.885,
+   "d": 0.493,
+   "pos": [
+    -4.75,
+    0.02,
+    -1.68
+   ],
+   "meshes": 10,
+   "note": "曲木靠背 + 皮革坐垫"
+  },
+  {
+   "id": "FUR_DINING_CHAIR_05",
+   "name": "餐椅 5",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 0.465,
+   "h": 0.885,
+   "d": 0.493,
+   "pos": [
+    -4.15,
+    0.02,
+    -1.68
+   ],
+   "meshes": 10,
+   "note": "曲木靠背 + 皮革坐垫"
+  },
+  {
+   "id": "FUR_DINING_CHAIR_06",
+   "name": "餐椅 6",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 0.465,
+   "h": 0.885,
+   "d": 0.493,
+   "pos": [
+    -3.55,
+    0.02,
+    -1.68
+   ],
+   "meshes": 10,
+   "note": "曲木靠背 + 皮革坐垫"
+  },
+  {
+   "id": "FUR_DINING_SET_01",
+   "name": "餐具与桌花",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 1.558,
+   "h": 0.452,
+   "d": 0.66,
+   "pos": [
+    -4.15,
+    0.78,
+    -2.55
+   ],
+   "meshes": 34,
+   "note": "6 人份餐具 + 花器 + 烛台"
+  },
+  {
+   "id": "FUR_DINING_SIDEBOARD_01",
+   "name": "餐边柜",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 1.747,
+   "h": 0.767,
+   "d": 0.477,
+   "pos": [
+    -1.95,
+    0.02,
+    -4.17
+   ],
+   "meshes": 11,
+   "note": "胡桃木 + 大理石台面"
+  },
+  {
+   "id": "DEC_DINING_ART_01",
+   "name": "装饰画（色块）",
+   "room": "一层餐厅",
+   "collection": "DECORATION",
+   "w": 1,
+   "h": 0.72,
+   "d": 0.032,
+   "pos": [
+    -1.95,
+    1.58,
+    -4.38
+   ],
+   "meshes": 3,
+   "note": "框 100×72"
+  },
+  {
+   "id": "DEC_DINING_PENDANT_01",
+   "name": "餐桌吊灯",
+   "room": "一层餐厅",
+   "collection": "DECORATION",
+   "w": 0.426,
+   "h": 0.84,
+   "d": 0.426,
+   "pos": [
+    -4.15,
+    2.08,
+    -2.55
+   ],
+   "meshes": 4,
+   "note": "金属半球罩，距桌面 0.72m"
+  },
+  {
+   "id": "DEC_DINING_PLANT_01",
+   "name": "餐厅绿植",
+   "room": "一层餐厅",
+   "collection": "DECORATION",
+   "w": 0.597,
+   "h": 1.122,
+   "d": 0.661,
+   "pos": [
+    -5.48,
+    0.02,
+    -3.98
+   ],
+   "meshes": 20,
+   "note": "龟背竹"
+  },
+  {
+   "id": "DEC_DINING_VASE_01",
+   "name": "餐边柜花瓶",
+   "room": "一层餐厅",
+   "collection": "DECORATION",
+   "w": 0.24,
+   "h": 0.704,
+   "d": 0.24,
+   "pos": [
+    -1.7,
+    0.785,
+    -4.18
+   ],
+   "meshes": 11,
+   "note": "黑陶 + 干枝"
+  },
+  {
+   "id": "FUR_DINING_STOOL_01",
+   "name": "吧凳",
+   "room": "一层餐厅",
+   "collection": "FURNITURE_DINING",
+   "w": 0.34,
+   "h": 0.638,
+   "d": 0.34,
+   "pos": [
+    1.55,
+    0.02,
+    -4.05
+   ],
+   "meshes": 6,
+   "note": "楼梯侧备用座"
+  },
+  {
+   "id": "FUR_KITCHEN_BASE_01",
+   "name": "地柜与操作台",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 3.234,
+   "h": 0.9,
+   "d": 0.64,
+   "pos": [
+    4.21,
+    0.02,
+    -4.1
+   ],
+   "meshes": 13,
+   "note": "3.22m 地柜 + 石英石台面"
+  },
+  {
+   "id": "FUR_KITCHEN_SINK_01",
+   "name": "水槽",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.63,
+   "h": 0.193,
+   "d": 0.43,
+   "pos": [
+    3.05,
+    0.92,
+    -4.1
+   ],
+   "meshes": 6,
+   "note": "台下不锈钢单槽"
+  },
+  {
+   "id": "FUR_KITCHEN_FAUCET_01",
+   "name": "龙头",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.186,
+   "h": 0.268,
+   "d": 0.048,
+   "pos": [
+    3.05,
+    0.92,
+    -4.31
+   ],
+   "meshes": 4,
+   "note": "抽拉式高抛龙头"
+  },
+  {
+   "id": "FUR_KITCHEN_COOK_01",
+   "name": "灶具",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.58,
+   "h": 0.014,
+   "d": 0.5,
+   "pos": [
+    4.85,
+    0.922,
+    -4.11
+   ],
+   "meshes": 9,
+   "note": "四眼电磁灶"
+  },
+  {
+   "id": "FUR_KITCHEN_HOOD_01",
+   "name": "油烟机",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.8,
+   "h": 0.951,
+   "d": 0.44,
+   "pos": [
+    4.85,
+    2,
+    -4.12
+   ],
+   "meshes": 4,
+   "note": "不锈钢锥罩 + 烟道"
+  },
+  {
+   "id": "FUR_KITCHEN_WALL_01",
+   "name": "吊柜 A",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.62,
+   "h": 0.7,
+   "d": 0.359,
+   "pos": [
+    4.1,
+    1.64,
+    -4.22
+   ],
+   "meshes": 3,
+   "note": "橡木饰面吊柜"
+  },
+  {
+   "id": "FUR_KITCHEN_WALL_02",
+   "name": "吊柜 B",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.54,
+   "h": 0.7,
+   "d": 0.359,
+   "pos": [
+    5.55,
+    1.64,
+    -4.22
+   ],
+   "meshes": 3,
+   "note": "橡木饰面吊柜"
+  },
+  {
+   "id": "FUR_KITCHEN_TALL_01",
+   "name": "高柜（嵌入式烤箱）",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.68,
+   "h": 2.2,
+   "d": 0.632,
+   "pos": [
+    2.21,
+    0.02,
+    -1.86
+   ],
+   "meshes": 6,
+   "note": "烤箱 + 储物"
+  },
+  {
+   "id": "FUR_KITCHEN_FRIDGE_01",
+   "name": "冰箱",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.754,
+   "h": 1.92,
+   "d": 0.724,
+   "pos": [
+    5.53,
+    0.02,
+    -2.3
+   ],
+   "meshes": 9,
+   "note": "双门对开 480L"
+  },
+  {
+   "id": "FUR_KITCHEN_DECOR_01",
+   "name": "台面陈设",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 0.713,
+   "h": 0.18,
+   "d": 0.314,
+   "pos": [
+    3.55,
+    0.92,
+    -4.15
+   ],
+   "meshes": 9,
+   "note": "案板 / 调味罐 / 水壶"
+  },
+  {
+   "id": "FUR_KITCHEN_BSPLASH_01",
+   "name": "防溅墙",
+   "room": "一层厨房",
+   "collection": "FURNITURE_KITCHEN",
+   "w": 2,
+   "h": 0.52,
+   "d": 0.02,
+   "pos": [
+    4.85,
+    1.22,
+    -4.4
+   ],
+   "meshes": 1,
+   "note": "石英石防溅板"
+  },
+  {
+   "id": "FUR_BATH1_VANITY_01",
+   "name": "洗手台",
+   "room": "一层卫生间",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 1.534,
+   "h": 0.978,
+   "d": 0.534,
+   "pos": [
+    4.15,
+    0.02,
+    0.27
+   ],
+   "meshes": 12,
+   "note": "悬挂浴室柜 + 台上盆"
+  },
+  {
+   "id": "FUR_BATH1_MIRROR_01",
+   "name": "镜柜",
+   "room": "一层卫生间",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 1.32,
+   "h": 0.855,
+   "d": 0.08,
+   "pos": [
+    4.15,
+    1.72,
+    0.48
+   ],
+   "meshes": 4,
+   "note": "镜柜 + 镜前灯"
+  },
+  {
+   "id": "FUR_BATH1_WC_01",
+   "name": "马桶",
+   "room": "一层卫生间",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 0.42,
+   "h": 0.8,
+   "d": 0.675,
+   "pos": [
+    5.45,
+    0.02,
+    0.16
+   ],
+   "meshes": 6,
+   "note": "壁挂式坐便器"
+  },
+  {
+   "id": "FUR_BATH1_SHOWER_01",
+   "name": "淋浴房",
+   "room": "一层卫生间",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 1.324,
+   "h": 2.249,
+   "d": 1.324,
+   "pos": [
+    5.2,
+    0.02,
+    -0.8
+   ],
+   "meshes": 12,
+   "note": "8mm 玻璃隔断 + 顶喷"
+  },
+  {
+   "id": "FUR_BATH1_RAIL_01",
+   "name": "毛巾架",
+   "room": "一层卫生间",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 0.63,
+   "h": 0.355,
+   "d": 0.111,
+   "pos": [
+    2.42,
+    1.14,
+    -0.95
+   ],
+   "meshes": 5,
+   "note": "黑色五金 + 毛巾"
+  },
+  {
+   "id": "DEC_BATH1_MAT_01",
+   "name": "浴室地垫",
+   "room": "一层卫生间",
+   "collection": "DECORATION",
+   "w": 0.83,
+   "h": 0.012,
+   "d": 0.53,
+   "pos": [
+    4.15,
+    0.02,
+    -0.55
+   ],
+   "meshes": 5,
+   "note": "吸湿地垫"
+  },
+  {
+   "id": "DEC_BATH1_ACC_01",
+   "name": "洗漱用品",
+   "room": "一层卫生间",
+   "collection": "DECORATION",
+   "w": 0.481,
+   "h": 0.18,
+   "d": 0.214,
+   "pos": [
+    3.62,
+    0.87,
+    0.26
+   ],
+   "meshes": 5,
+   "note": "皂液器 / 漱口杯 / 折叠毛巾"
+  },
+  {
+   "id": "FUR_BED1_BED_01",
+   "name": "双人床",
+   "room": "一层卧室",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.991,
+   "h": 1.23,
+   "d": 2.195,
+   "pos": [
+    4.77,
+    0.02,
+    2.55
+   ],
+   "meshes": 19,
+   "note": "1.8m 布艺软包床 + 床品四件套"
+  },
+  {
+   "id": "FUR_BED1_NS_01",
+   "name": "床头柜 A",
+   "room": "一层卧室",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 0.485,
+   "h": 0.491,
+   "d": 0.432,
+   "pos": [
+    5.63,
+    0.02,
+    1.22
+   ],
+   "meshes": 8,
+   "note": "胡桃木双抽"
+  },
+  {
+   "id": "FUR_BED1_NS_02",
+   "name": "床头柜 B",
+   "room": "一层卧室",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 0.485,
+   "h": 0.491,
+   "d": 0.432,
+   "pos": [
+    5.63,
+    0.02,
+    3.88
+   ],
+   "meshes": 8,
+   "note": "胡桃木双抽"
+  },
+  {
+   "id": "DEC_BED1_LAMP_01",
+   "name": "床头灯 A",
+   "room": "一层卧室",
+   "collection": "DECORATION",
+   "w": 0.25,
+   "h": 0.585,
+   "d": 0.25,
+   "pos": [
+    5.63,
+    0.5,
+    1.22
+   ],
+   "meshes": 4,
+   "note": "陶土底座台灯"
+  },
+  {
+   "id": "DEC_BED1_LAMP_02",
+   "name": "床头灯 B",
+   "room": "一层卧室",
+   "collection": "DECORATION",
+   "w": 0.25,
+   "h": 0.585,
+   "d": 0.25,
+   "pos": [
+    5.63,
+    0.5,
+    3.88
+   ],
+   "meshes": 4,
+   "note": "陶土底座台灯"
+  },
+  {
+   "id": "FUR_BED1_WARDROBE_01",
+   "name": "衣柜",
+   "room": "一层卧室",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 2.21,
+   "h": 2.461,
+   "d": 0.655,
+   "pos": [
+    4.3,
+    0.02,
+    0.97
+   ],
+   "meshes": 11,
+   "note": "2.2m 四门通顶衣柜"
+  },
+  {
+   "id": "FUR_BED1_BENCH_01",
+   "name": "床尾凳",
+   "room": "一层卧室",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.401,
+   "h": 0.465,
+   "d": 0.471,
+   "pos": [
+    3.44,
+    0.02,
+    2.45
+   ],
+   "meshes": 6,
+   "note": "布艺软包长凳"
+  },
+  {
+   "id": "DEC_BED1_RUG_01",
+   "name": "卧室地毯",
+   "room": "一层卧室",
+   "collection": "DECORATION",
+   "w": 2.63,
+   "h": 0.012,
+   "d": 1.93,
+   "pos": [
+    4.1,
+    0.02,
+    2.55
+   ],
+   "meshes": 5,
+   "note": ""
+  },
+  {
+   "id": "DEC_BED1_CURTAIN_01",
+   "name": "窗帘 A",
+   "room": "一层卧室",
+   "collection": "DECORATION",
+   "w": 0.78,
+   "h": 2.596,
+   "d": 0.052,
+   "pos": [
+    2.46,
+    0.12,
+    4.28
+   ],
+   "meshes": 8,
+   "note": "遮光 + 纱帘"
+  },
+  {
+   "id": "DEC_BED1_CURTAIN_02",
+   "name": "窗帘 B",
+   "room": "一层卧室",
+   "collection": "DECORATION",
+   "w": 0.78,
+   "h": 2.596,
+   "d": 0.052,
+   "pos": [
+    5.34,
+    0.12,
+    4.28
+   ],
+   "meshes": 8,
+   "note": "遮光 + 纱帘"
+  },
+  {
+   "id": "DEC_BED1_ART_01",
+   "name": "装饰画（线条）",
+   "room": "一层卧室",
+   "collection": "DECORATION",
+   "w": 0.72,
+   "h": 0.92,
+   "d": 0.032,
+   "pos": [
+    5.88,
+    1.9,
+    2.91
+   ],
+   "meshes": 3,
+   "note": "框 72×92"
+  },
+  {
+   "id": "DEC_BED1_PLANT_01",
+   "name": "卧室绿植",
+   "room": "一层卧室",
+   "collection": "DECORATION",
+   "w": 0.311,
+   "h": 0.755,
+   "d": 0.305,
+   "pos": [
+    4.55,
+    0.02,
+    3.95
+   ],
+   "meshes": 82,
+   "note": "橄榄树"
+  },
+  {
+   "id": "FUR_STUDY_DESK_01",
+   "name": "书桌",
+   "room": "二层书房",
+   "collection": "FURNITURE_STUDY",
+   "w": 1.817,
+   "h": 0.758,
+   "d": 0.717,
+   "pos": [
+    -4.15,
+    3.62,
+    -3.98
+   ],
+   "meshes": 12,
+   "note": "1.8m 橡木书桌 + 抽屉柜"
+  },
+  {
+   "id": "FUR_STUDY_CHAIR_01",
+   "name": "办公椅",
+   "room": "二层书房",
+   "collection": "FURNITURE_STUDY",
+   "w": 0.515,
+   "h": 1.022,
+   "d": 0.531,
+   "pos": [
+    -4.15,
+    3.62,
+    -3.16
+   ],
+   "meshes": 13,
+   "note": "人体工学转椅"
+  },
+  {
+   "id": "FUR_STUDY_SHELF_01",
+   "name": "书柜",
+   "room": "二层书房",
+   "collection": "FURNITURE_STUDY",
+   "w": 2.2,
+   "h": 2.024,
+   "d": 0.36,
+   "pos": [
+    -2.68,
+    3.62,
+    -3.2
+   ],
+   "meshes": 201,
+   "note": "通高五层书架 + 藏书"
+  },
+  {
+   "id": "FUR_STUDY_MON_01",
+   "name": "显示器",
+   "room": "二层书房",
+   "collection": "FURNITURE_STUDY",
+   "w": 0.645,
+   "h": 0.605,
+   "d": 0.327,
+   "pos": [
+    -4.15,
+    4.36,
+    -4.02
+   ],
+   "meshes": 6,
+   "note": "27 寸 + 键鼠"
+  },
+  {
+   "id": "DEC_STUDY_LAMP_01",
+   "name": "台灯",
+   "room": "二层书房",
+   "collection": "DECORATION",
+   "w": 0.38,
+   "h": 0.497,
+   "d": 0.15,
+   "pos": [
+    -4.86,
+    4.36,
+    -4.02
+   ],
+   "meshes": 5,
+   "note": "金属摇臂台灯"
+  },
+  {
+   "id": "DEC_STUDY_STUFF_01",
+   "name": "桌面文具",
+   "room": "二层书房",
+   "collection": "DECORATION",
+   "w": 0.605,
+   "h": 0.19,
+   "d": 0.405,
+   "pos": [
+    -3.55,
+    4.36,
+    -4
+   ],
+   "meshes": 10,
+   "note": "笔记本 / 笔筒 / 咖啡"
+  },
+  {
+   "id": "DEC_STUDY_RUG_01",
+   "name": "书房地毯",
+   "room": "二层书房",
+   "collection": "DECORATION",
+   "w": 2.23,
+   "h": 0.012,
+   "d": 1.63,
+   "pos": [
+    -4.05,
+    3.62,
+    -2.72
+   ],
+   "meshes": 5,
+   "note": ""
+  },
+  {
+   "id": "DEC_STUDY_CHAIR_02",
+   "name": "阅读单椅",
+   "room": "二层书房",
+   "collection": "DECORATION",
+   "w": 0.831,
+   "h": 0.992,
+   "d": 0.945,
+   "pos": [
+    -5.16,
+    3.62,
+    -1.18
+   ],
+   "meshes": 12,
+   "note": "阅读角"
+  },
+  {
+   "id": "DEC_STUDY_LAMP_02",
+   "name": "落地灯",
+   "room": "二层书房",
+   "collection": "DECORATION",
+   "w": 0.38,
+   "h": 1.65,
+   "d": 0.38,
+   "pos": [
+    -5.62,
+    3.62,
+    -0.26
+   ],
+   "meshes": 6,
+   "note": "阅读落地灯"
+  },
+  {
+   "id": "DEC_STUDY_ART_01",
+   "name": "装饰画（肌理）",
+   "room": "二层书房",
+   "collection": "DECORATION",
+   "w": 0.7,
+   "h": 0.9,
+   "d": 0.032,
+   "pos": [
+    -5.88,
+    5.17,
+    -3.4
+   ],
+   "meshes": 3,
+   "note": "框 70×90"
+  },
+  {
+   "id": "DEC_STUDY_PLANT_01",
+   "name": "书房绿植",
+   "room": "二层书房",
+   "collection": "DECORATION",
+   "w": 0.413,
+   "h": 1.346,
+   "d": 0.446,
+   "pos": [
+    -5.55,
+    3.62,
+    -3.92
+   ],
+   "meshes": 13,
+   "note": "琴叶榕"
+  },
+  {
+   "id": "FUR_BED2_BED_01",
+   "name": "单人床",
+   "room": "二层次卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.691,
+   "h": 1.23,
+   "d": 2.095,
+   "pos": [
+    -4.815,
+    3.62,
+    2.75
+   ],
+   "meshes": 19,
+   "note": "1.5m 软包床 + 床品"
+  },
+  {
+   "id": "FUR_BED2_NS_01",
+   "name": "床头柜 A",
+   "room": "二层次卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 0.485,
+   "h": 0.491,
+   "d": 0.432,
+   "pos": [
+    -5.55,
+    3.62,
+    1.58
+   ],
+   "meshes": 8,
+   "note": "胡桃木双抽"
+  },
+  {
+   "id": "FUR_BED2_NS_02",
+   "name": "床头柜 B",
+   "room": "二层次卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 0.485,
+   "h": 0.491,
+   "d": 0.432,
+   "pos": [
+    -5.55,
+    3.62,
+    3.92
+   ],
+   "meshes": 8,
+   "note": "胡桃木双抽"
+  },
+  {
+   "id": "DEC_BED2_LAMP_01",
+   "name": "床头灯",
+   "room": "二层次卧",
+   "collection": "DECORATION",
+   "w": 0.25,
+   "h": 0.565,
+   "d": 0.25,
+   "pos": [
+    -5.55,
+    4.1,
+    1.58
+   ],
+   "meshes": 4,
+   "note": "黑陶台灯"
+  },
+  {
+   "id": "FUR_BED2_WARDROBE_01",
+   "name": "衣柜",
+   "room": "二层次卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.61,
+   "h": 2.461,
+   "d": 0.635,
+   "pos": [
+    -3.48,
+    3.62,
+    0.58
+   ],
+   "meshes": 9,
+   "note": "1.6m 三门衣柜"
+  },
+  {
+   "id": "FUR_BED2_DRESSER_01",
+   "name": "五斗柜",
+   "room": "二层次卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.03,
+   "h": 0.804,
+   "d": 0.484,
+   "pos": [
+    -2.72,
+    3.62,
+    1.58
+   ],
+   "meshes": 12,
+   "note": "三抽斗柜 + 大理石面"
+  },
+  {
+   "id": "DEC_BED2_RUG_01",
+   "name": "卧室地毯",
+   "room": "二层次卧",
+   "collection": "DECORATION",
+   "w": 2.23,
+   "h": 0.012,
+   "d": 1.73,
+   "pos": [
+    -4.35,
+    3.62,
+    2.75
+   ],
+   "meshes": 5,
+   "note": ""
+  },
+  {
+   "id": "DEC_BED2_CURTAIN_01",
+   "name": "西窗窗帘",
+   "room": "二层次卧",
+   "collection": "DECORATION",
+   "w": 0.86,
+   "h": 2.362,
+   "d": 0.052,
+   "pos": [
+    -5.82,
+    3.72,
+    1.02
+   ],
+   "meshes": 9,
+   "note": "棉麻帘"
+  },
+  {
+   "id": "DEC_BED2_CURTAIN_02",
+   "name": "南窗窗帘 A",
+   "room": "二层次卧",
+   "collection": "DECORATION",
+   "w": 0.7,
+   "h": 2.346,
+   "d": 0.052,
+   "pos": [
+    -5.4,
+    3.72,
+    4.72
+   ],
+   "meshes": 8,
+   "note": "遮光帘"
+  },
+  {
+   "id": "DEC_BED2_CURTAIN_03",
+   "name": "南窗窗帘 B",
+   "room": "二层次卧",
+   "collection": "DECORATION",
+   "w": 0.7,
+   "h": 2.346,
+   "d": 0.052,
+   "pos": [
+    -3.16,
+    3.72,
+    4.72
+   ],
+   "meshes": 8,
+   "note": "遮光帘"
+  },
+  {
+   "id": "DEC_BED2_ART_01",
+   "name": "装饰画（色块）",
+   "room": "二层次卧",
+   "collection": "DECORATION",
+   "w": 0.78,
+   "h": 0.6,
+   "d": 0.032,
+   "pos": [
+    -4.42,
+    5.34,
+    0.3
+   ],
+   "meshes": 3,
+   "note": "框 78×60"
+  },
+  {
+   "id": "DEC_BED2_CHAIR_01",
+   "name": "窗边单椅",
+   "room": "二层次卧",
+   "collection": "DECORATION",
+   "w": 0.831,
+   "h": 0.992,
+   "d": 0.945,
+   "pos": [
+    -3.28,
+    3.62,
+    3.86
+   ],
+   "meshes": 12,
+   "note": "窗边阅读位"
+  },
+  {
+   "id": "FUR_MASTER_BED_01",
+   "name": "主卧双人床",
+   "room": "二层主卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 2.041,
+   "h": 1.23,
+   "d": 2.195,
+   "pos": [
+    4.8,
+    3.62,
+    1.28
+   ],
+   "meshes": 19,
+   "note": "1.85m 软包床 + 羽绒床品"
+  },
+  {
+   "id": "FUR_MASTER_NS_01",
+   "name": "床头柜 A",
+   "room": "二层主卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 0.485,
+   "h": 0.491,
+   "d": 0.432,
+   "pos": [
+    5.64,
+    3.62,
+    -0.01
+   ],
+   "meshes": 8,
+   "note": "胡桃木双抽"
+  },
+  {
+   "id": "FUR_MASTER_NS_02",
+   "name": "床头柜 B",
+   "room": "二层主卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 0.485,
+   "h": 0.491,
+   "d": 0.432,
+   "pos": [
+    5.64,
+    3.62,
+    2.56
+   ],
+   "meshes": 8,
+   "note": "胡桃木双抽"
+  },
+  {
+   "id": "DEC_MASTER_LAMP_01",
+   "name": "床头灯 A",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 0.25,
+   "h": 0.605,
+   "d": 0.25,
+   "pos": [
+    5.64,
+    4.1,
+    -0.01
+   ],
+   "meshes": 4,
+   "note": "陶土台灯"
+  },
+  {
+   "id": "DEC_MASTER_LAMP_02",
+   "name": "床头灯 B",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 0.25,
+   "h": 0.605,
+   "d": 0.25,
+   "pos": [
+    5.64,
+    4.1,
+    2.56
+   ],
+   "meshes": 4,
+   "note": "陶土台灯"
+  },
+  {
+   "id": "FUR_MASTER_WARDROBE_01",
+   "name": "主卧衣柜",
+   "room": "二层主卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.71,
+   "h": 2.461,
+   "d": 0.655,
+   "pos": [
+    2.85,
+    3.62,
+    0.02
+   ],
+   "meshes": 9,
+   "note": "1.9m 四门衣柜"
+  },
+  {
+   "id": "FUR_MASTER_DRESSER_01",
+   "name": "梳妆台",
+   "room": "二层主卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.13,
+   "h": 0.804,
+   "d": 0.494,
+   "pos": [
+    2.12,
+    3.62,
+    2.05
+   ],
+   "meshes": 12,
+   "note": "梳妆台 + 大理石面"
+  },
+  {
+   "id": "DEC_MASTER_MIRROR_01",
+   "name": "梳妆镜",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 0.82,
+   "h": 0.975,
+   "d": 0.08,
+   "pos": [
+    1.9,
+    4.94,
+    2.05
+   ],
+   "meshes": 4,
+   "note": "圆角镜 + 灯带"
+  },
+  {
+   "id": "FUR_MASTER_BENCH_01",
+   "name": "床尾凳",
+   "room": "二层主卧",
+   "collection": "FURNITURE_BEDROOM",
+   "w": 1.551,
+   "h": 0.465,
+   "d": 0.471,
+   "pos": [
+    3.35,
+    3.62,
+    1.35
+   ],
+   "meshes": 6,
+   "note": "布艺床尾凳"
+  },
+  {
+   "id": "DEC_MASTER_RUG_01",
+   "name": "主卧地毯",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 2.73,
+   "h": 0.012,
+   "d": 1.93,
+   "pos": [
+    4.3,
+    3.62,
+    1.35
+   ],
+   "meshes": 5,
+   "note": ""
+  },
+  {
+   "id": "DEC_MASTER_CURTAIN_01",
+   "name": "露台门窗帘 A",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 0.8,
+   "h": 2.646,
+   "d": 0.052,
+   "pos": [
+    2.52,
+    3.72,
+    2.74
+   ],
+   "meshes": 8,
+   "note": "遮光帘"
+  },
+  {
+   "id": "DEC_MASTER_CURTAIN_02",
+   "name": "露台门窗帘 B",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 0.8,
+   "h": 2.646,
+   "d": 0.052,
+   "pos": [
+    5.28,
+    3.72,
+    2.8
+   ],
+   "meshes": 8,
+   "note": "遮光帘"
+  },
+  {
+   "id": "DEC_MASTER_ART_01",
+   "name": "装饰画（抽象）",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 0.9,
+   "h": 1.1,
+   "d": 0.032,
+   "pos": [
+    5.88,
+    5.54,
+    1.35
+   ],
+   "meshes": 3,
+   "note": "框 90×110"
+  },
+  {
+   "id": "DEC_MASTER_VASE_01",
+   "name": "梳妆台花器",
+   "room": "二层主卧",
+   "collection": "DECORATION",
+   "w": 0.192,
+   "h": 0.586,
+   "d": 0.192,
+   "pos": [
+    2.3,
+    4.415,
+    1.62
+   ],
+   "meshes": 7,
+   "note": "细叶榕"
+  },
+  {
+   "id": "FUR_BATH2_TUB_01",
+   "name": "浴缸",
+   "room": "二层主卫",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 1.751,
+   "h": 0.78,
+   "d": 0.901,
+   "pos": [
+    4.95,
+    3.62,
+    -3.85
+   ],
+   "meshes": 6,
+   "note": "独立式浴缸 + 落地龙头"
+  },
+  {
+   "id": "FUR_BATH2_SHOWER_01",
+   "name": "淋浴房",
+   "room": "二层主卫",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 1.123,
+   "h": 2.249,
+   "d": 1.123,
+   "pos": [
+    2.95,
+    3.62,
+    -3.85
+   ],
+   "meshes": 12,
+   "note": "玻璃隔断 + 顶喷"
+  },
+  {
+   "id": "FUR_BATH2_VANITY_01",
+   "name": "洗手台",
+   "room": "二层主卫",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 1.284,
+   "h": 0.978,
+   "d": 0.534,
+   "pos": [
+    2.62,
+    3.62,
+    -2.5
+   ],
+   "meshes": 12,
+   "note": "悬挂浴室柜 + 台上盆"
+  },
+  {
+   "id": "FUR_BATH2_MIRROR_01",
+   "name": "镜柜",
+   "room": "二层主卫",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 1.07,
+   "h": 0.875,
+   "d": 0.08,
+   "pos": [
+    2.38,
+    5.32,
+    -2.5
+   ],
+   "meshes": 4,
+   "note": "镜柜 + 镜前灯"
+  },
+  {
+   "id": "FUR_BATH2_WC_01",
+   "name": "马桶",
+   "room": "二层主卫",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 0.42,
+   "h": 0.8,
+   "d": 0.675,
+   "pos": [
+    5.45,
+    3.62,
+    -0.72
+   ],
+   "meshes": 6,
+   "note": "壁挂式坐便器"
+  },
+  {
+   "id": "FUR_BATH2_RAIL_01",
+   "name": "毛巾架",
+   "room": "二层主卫",
+   "collection": "FURNITURE_BATHROOM",
+   "w": 0.63,
+   "h": 0.355,
+   "d": 0.111,
+   "pos": [
+    2.38,
+    4.74,
+    -1.28
+   ],
+   "meshes": 5,
+   "note": "黑色五金 + 毛巾"
+  },
+  {
+   "id": "DEC_BATH2_MAT_01",
+   "name": "浴室地垫",
+   "room": "二层主卫",
+   "collection": "DECORATION",
+   "w": 1.23,
+   "h": 0.012,
+   "d": 0.58,
+   "pos": [
+    3.2,
+    3.62,
+    -2.3
+   ],
+   "meshes": 5,
+   "note": ""
+  },
+  {
+   "id": "DEC_BATH2_ACC_01",
+   "name": "洗漱用品",
+   "room": "二层主卫",
+   "collection": "DECORATION",
+   "w": 0.481,
+   "h": 0.18,
+   "d": 0.214,
+   "pos": [
+    2.687,
+    4.478,
+    -2.174
+   ],
+   "meshes": 5,
+   "note": "皂液器 / 漱口杯 / 毛巾"
+  },
+  {
+   "id": "FUR_TERRACE_CHAIR_01",
+   "name": "户外座椅 A",
+   "room": "二层露台",
+   "collection": "FURNITURE_BALCONY",
+   "w": 0.62,
+   "h": 0.855,
+   "d": 0.65,
+   "pos": [
+    3,
+    3.62,
+    3.42
+   ],
+   "meshes": 8,
+   "note": "铝框户外单椅"
+  },
+  {
+   "id": "FUR_TERRACE_CHAIR_02",
+   "name": "户外座椅 B",
+   "room": "二层露台",
+   "collection": "FURNITURE_BALCONY",
+   "w": 0.62,
+   "h": 0.855,
+   "d": 0.65,
+   "pos": [
+    4.45,
+    3.62,
+    3.4
+   ],
+   "meshes": 8,
+   "note": "铝框户外单椅"
+  },
+  {
+   "id": "FUR_TERRACE_TABLE_01",
+   "name": "户外茶几",
+   "room": "二层露台",
+   "collection": "FURNITURE_BALCONY",
+   "w": 0.554,
+   "h": 0.42,
+   "d": 0.56,
+   "pos": [
+    3.68,
+    3.62,
+    3.82
+   ],
+   "meshes": 3,
+   "note": "实木圆几"
+  },
+  {
+   "id": "FUR_TERRACE_PLANTER_01",
+   "name": "花箱 A",
+   "room": "二层露台",
+   "collection": "FURNITURE_BALCONY",
+   "w": 0.734,
+   "h": 0.867,
+   "d": 0.562,
+   "pos": [
+    2.32,
+    3.62,
+    4
+   ],
+   "meshes": 18,
+   "note": "观赏草 + 混凝土花箱"
+  },
+  {
+   "id": "FUR_TERRACE_PLANTER_02",
+   "name": "花箱 B",
+   "room": "二层露台",
+   "collection": "FURNITURE_BALCONY",
+   "w": 0.734,
+   "h": 0.889,
+   "d": 0.515,
+   "pos": [
+    5.44,
+    3.62,
+    4
+   ],
+   "meshes": 18,
+   "note": "观赏草 + 混凝土花箱"
+  },
+  {
+   "id": "DEC_TERRACE_LANTERN_01",
+   "name": "户外风灯",
+   "room": "二层露台",
+   "collection": "DECORATION",
+   "w": 0.172,
+   "h": 0.351,
+   "d": 0.16,
+   "pos": [
+    3.68,
+    4.04,
+    3.82
+   ],
+   "meshes": 5,
+   "note": "玻璃风灯 + 蜡烛"
+  },
+  {
+   "id": "DEC_ENTRY_MAT_01",
+   "name": "入户地垫",
+   "room": "入口玄关",
+   "collection": "DECORATION",
+   "w": 1.13,
+   "h": 0.012,
+   "d": 0.73,
+   "pos": [
+    0,
+    0.02,
+    4.05
+   ],
+   "meshes": 5,
+   "note": "防滑入户垫"
+  },
+  {
+   "id": "DEC_ENTRY_HOOKS_01",
+   "name": "衣帽挂钩",
+   "room": "入口玄关",
+   "collection": "DECORATION",
+   "w": 0.141,
+   "h": 0.7,
+   "d": 0.036,
+   "pos": [
+    -1.505,
+    1.64,
+    4.2
+   ],
+   "meshes": 7,
+   "note": "胡桃木挂板 + 黄铜钩"
+  },
+  {
+   "id": "DEC_LIVING_GALLERY_01",
+   "name": "走道装饰画",
+   "room": "一层客厅",
+   "collection": "DECORATION",
+   "w": 0.6,
+   "h": 0.8,
+   "d": 0.032,
+   "pos": [
+    1.72,
+    1.62,
+    3.1
+   ],
+   "meshes": 3,
+   "note": "框 60×80"
+  },
+  {
+   "id": "DEC_CORRIDOR_PLANT_01",
+   "name": "回廊绿植",
+   "room": "二层回廊",
+   "collection": "DECORATION",
+   "w": 0.357,
+   "h": 0.808,
+   "d": 0.428,
+   "pos": [
+    -1.9,
+    3.62,
+    4.16
+   ],
+   "meshes": 82,
+   "note": "小型观叶植物"
+  }
+ ],
+ "furnitureReport": {
+  "total": 110,
+  "meshes": 1345,
+  "collections": {
+   "FURNITURE_LIVING": 6,
+   "DECORATION": 47,
+   "FURNITURE_DINING": 10,
+   "FURNITURE_KITCHEN": 11,
+   "FURNITURE_BATHROOM": 11,
+   "FURNITURE_BEDROOM": 16,
+   "FURNITURE_STUDY": 4,
+   "FURNITURE_BALCONY": 5
+  },
+  "rooms": {
+   "LIVING": 12,
+   "DINING": 14,
+   "KITCHEN": 11,
+   "BATH1": 7,
+   "BEDROOM1": 12,
+   "STUDY": 11,
+   "BEDROOM2": 12,
+   "MASTER": 14,
+   "BATH2": 8,
+   "TERRACE": 6,
+   "ENTRY": 2,
+   "CORRIDOR": 1
+  }
+ },
+ "furnitureViolations": [],
+ "spatialValidation": {
+  "generated_by": "tools/qa-spatial.js",
+  "report": "docs/reports/spatial-validation.json",
+  "before_actionable": 3,
+  "after_actionable": 0,
+  "fixes": 3,
+  "unresolved": 0,
+  "unclassified": 0
+ }
+}

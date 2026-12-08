@@ -1,0 +1,45 @@
+{
+ "glb": "D:\\work Buddy\\project\\2026-12-02-16-15-16\\models\\house_optimized.glb",
+ "errs": [],
+ "res": {
+  "loadMs": 146,
+  "meshes": 2900,
+  "triangles": 126164,
+  "materials": 105,
+  "transparentMaterials": 58,
+  "glass": [],
+  "bbox": {
+   "min": [
+    -13,
+    -0.45,
+    -6.149
+   ],
+   "max": [
+    13,
+    8.613,
+    17.11
+   ],
+   "size": [
+    26,
+    9.063,
+    23.259
+   ]
+  },
+  "groups": [
+   "AuxScene",
+   "House",
+   "F1",
+   "grp_0043",
+   "grp_0065",
+   "HVD002_grp_0073",
+   "grp_0075",
+   "grp_0119",
+   "HVW011_grp_0137",
+   "grp_0139",
+   "grp_0165",
+   "grp_0181",
+   "grp_0219",
+   "HVW013_grp_0239"
+  ]
+ }
+}

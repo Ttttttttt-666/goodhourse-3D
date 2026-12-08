@@ -1,0 +1,159 @@
+{
+ "out": "D:/work Buddy/project/2026-12-02-16-15-16/export/house.glb",
+ "bytes": 5533644,
+ "exportMs": 338,
+ "errs": [],
+ "three": {
+  "stats": {
+   "meshes": 1739,
+   "triangles": 60626,
+   "vertices": 66455,
+   "groups": 241,
+   "materials": 69,
+   "materialNames": [
+    "ceramic",
+    "concrete",
+    "fabric",
+    "fabric2",
+    "fabric3",
+    "floorBath",
+    "floorTile",
+    "floorWood",
+    "glass",
+    "glassFrost",
+    "glassRail",
+    "glassTint",
+    "leather",
+    "mat_111111_1",
+    "mat_111111_10",
+    "mat_111111_11",
+    "mat_111111_12",
+    "mat_111111_13",
+    "mat_111111_14",
+    "mat_111111_15",
+    "mat_111111_16",
+    "mat_111111_17",
+    "mat_111111_18",
+    "mat_111111_22",
+    "mat_111111_23",
+    "mat_111111_24",
+    "mat_111111_25",
+    "mat_111111_26",
+    "mat_111111_27",
+    "mat_111111_28",
+    "mat_111111_29",
+    "mat_111111_3",
+    "mat_111111_30",
+    "mat_111111_31",
+    "mat_111111_32",
+    "mat_111111_33",
+    "mat_111111_4",
+    "mat_111111_5",
+    "mat_111111_6",
+    "mat_111111_7",
+    "mat_111111_8",
+    "mat_111111_9",
+    "mat_6b6f70_2",
+    "mat_c8352c_20",
+    "mat_c8352c_21",
+    "mat_c8352c_34",
+    "mat_fe5a52_19",
+    "metal",
+    "metalLight",
+    "pave",
+    "plantA",
+    "plantB",
+    "plantC",
+    "pv",
+    "pvFrame",
+    "roof",
+    "roofDeck",
+    "rug",
+    "screen",
+    "slab",
+    "stone",
+    "stucco",
+    "stuccoWarm",
+    "trunk",
+    "wallIn",
+    "white",
+    "wood",
+    "woodDark",
+    "woodPlain"
+   ],
+   "byGroup": {
+    "F1": 160,
+    "F2": 322,
+    "ROOF": 222,
+    "FACADE": 278,
+    "STAIR": 56,
+    "FURN1": 186,
+    "FURN2": 242,
+    "EXT": 273
+   }
+  },
+  "bbox": {
+   "min": [
+    -13,
+    -0.45,
+    -6.0633
+   ],
+   "max": [
+    13,
+    8.6126,
+    17.11
+   ],
+   "size": [
+    26,
+    9.0626,
+    23.1733
+   ]
+  },
+  "buildingBBox": {
+   "min": [
+    -7.11,
+    -0.45,
+    -5.125
+   ],
+   "max": [
+    6.525,
+    8.6126,
+    5.22
+   ],
+   "size": [
+    13.635,
+    9.0626,
+    10.345
+   ]
+  },
+  "siteBBox": {
+   "min": [
+    -46,
+    -0.45,
+    -46
+   ],
+   "max": [
+    46,
+    8.6126,
+    46
+   ],
+   "size": [
+    92,
+    9.0626,
+    92
+   ]
+  },
+  "baked": 103,
+  "named": 3955,
+  "materials": {
+   "fromLibrary": 35,
+   "auto": 34,
+   "total": 70
+  },
+  "ground": {
+   "name": "mesh_3300",
+   "r": 46
+  },
+  "siteDropped": false
+ }
+}

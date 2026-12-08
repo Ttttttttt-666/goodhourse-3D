@@ -1,0 +1,372 @@
+/* ============================================================
+   main.js  —  场景、相机、光照、交互
+   ============================================================ */
+(function () {
+  const T = THREE;
+  const HV = (window.HV = window.HV || {});
+
+  const canvas = document.getElementById('scene');
+  const renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+  const scene = new T.Scene();
+  scene.fog = new T.FogExp2(0xcfdae4, 0.009);
+
+  const camera = new T.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 400);
+  camera.position.set(19.4, 12.2, 22.6);
+
+  const controls = new T.OrbitControls(camera, canvas);
+  controls.target.set(1.6, 3.0, 0.1);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.minDistance = 3;
+  controls.maxDistance = 60;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.autoRotateSpeed = 0.5;
+  controls.update();
+
+  /* ---------------- 环境反射 ---------------- */
+  (function env() {
+    const pmrem = new T.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const re = new THREE.RoomEnvironment();
+    const envMap = pmrem.fromScene(re, 0.04).texture;
+    scene.environment = envMap;
+    pmrem.dispose();
+  })();
+
+  /* ---------------- 天空 ---------------- */
+  const skyUniforms = {
+    topColor: { value: new T.Color(0x4d90cf) },
+    midColor: { value: new T.Color(0xbfd8ea) },
+    botColor: { value: new T.Color(0xe8eef2) },
+    sunDir: { value: new T.Vector3(0.3, 0.8, 0.5) },
+    sunColor: { value: new T.Color(0xfff2d8) },
+    sunPower: { value: 1.0 }
+  };
+  const sky = new T.Mesh(
+    new T.SphereGeometry(180, 32, 20),
+    new T.ShaderMaterial({
+      side: T.BackSide, depthWrite: false, uniforms: skyUniforms,
+      vertexShader: [
+        'varying vec3 vDir;',
+        'void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform vec3 topColor; uniform vec3 midColor; uniform vec3 botColor;',
+        'uniform vec3 sunDir; uniform vec3 sunColor; uniform float sunPower;',
+        'varying vec3 vDir;',
+        'void main(){',
+        '  float h = clamp(vDir.y, -0.2, 1.0);',
+        '  vec3 col = mix(botColor, midColor, smoothstep(-0.02, 0.28, h));',
+        '  col = mix(col, topColor, smoothstep(0.25, 0.95, h));',
+        '  float d = max(dot(normalize(vDir), normalize(sunDir)), 0.0);',
+        '  col += sunColor * pow(d, 26.0) * 0.55 * sunPower;',
+        '  col += sunColor * pow(d, 4.0) * 0.10 * sunPower;',
+        '  col = clamp(col, 0.0, 1.0);',
+        '  gl_FragColor = vec4(pow(col, vec3(0.4545)), 1.0);',
+        '}'
+      ].join('\n')
+    })
+  );
+  sky.frustumCulled = false;
+  scene.add(sky);
+
+  // 星空
+  const starGeo = new T.BufferGeometry();
+  (function () {
+    const n = 700, p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const v = new T.Vector3(Math.random() * 2 - 1, Math.random() * 1.2, Math.random() * 2 - 1).normalize().multiplyScalar(150);
+      p[i * 3] = v.x; p[i * 3 + 1] = Math.abs(v.y) + 12; p[i * 3 + 2] = v.z;
+    }
+    starGeo.setAttribute('position', new T.BufferAttribute(p, 3));
+  })();
+  const stars = new T.Points(starGeo, new T.PointsMaterial({ color: 0xdce8ff, size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false }));
+  stars.frustumCulled = false;
+  scene.add(stars);
+
+  /* ---------------- 光照 ---------------- */
+  const sun = new T.DirectionalLight(0xfff2dc, 3.0);
+  sun.position.set(18, 26, 20);
+  sun.castShadow = true;
+  // 2048 / 30m 投影范围 → 1 texel ≈ 14.6mm，normalBias 22mm 会大于一个 texel，墙脚易漏光/漂移
+  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.camera.left = -15;
+  sun.shadow.camera.right = 15;
+  sun.shadow.camera.top = 15;
+  sun.shadow.camera.bottom = -15;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 90;
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -0.0002;
+  sun.shadow.normalBias = 0.008;   // ≈1.2 texel（4096 下 7.3mm），抑制墙脚漏光又不产生 peter-panning
+  scene.add(sun);
+  scene.add(sun.target);
+
+  const hemi = new T.HemisphereLight(0xd9e7f2, 0x5b5347, 0.30);
+  scene.add(hemi);
+  const ambient = new T.AmbientLight(0xffffff, 0.05);
+  scene.add(ambient);
+
+  /* ---------------- 模型 ---------------- */
+  // 单一模型来源：models/house_optimized.glb（Blender 精修版）+ models/house_meta.json
+  // 门窗 / 构件 / 灯具的语义由 src/model-glb.js 按语义表重建，
+  // 返回结构与原 src/house.js 的 buildHouse() 完全一致。
+  const house = HV.buildGLBHouse(scene);
+  HV.house = house;
+
+  /* ---------------- 人物 ---------------- */
+  const people = [];
+  (function () {
+    const p1 = HV.createPerson({ h: 1.74, shirt: 0xdcd7cc, pants: 0x39414c, style: 'idle', female: false });
+    p1.place(-0.6, 0, 0.75, -Math.PI * 0.75);
+    p1.root.position.y = 0;
+    scene.add(p1.root);
+    people.push(p1);
+
+    const p2 = HV.createPerson({ h: 1.64, shirt: 0xb9c6cd, pants: 0x6a5f55, female: true, style: 'idle' });
+    p2.place(3.6, 3.6, 3.9, Math.PI * 0.8);
+    scene.add(p2.root);
+    people.push(p2);
+
+    const p3 = HV.createPerson({ h: 1.79, shirt: 0x6f8494, pants: 0x2c323b, style: 'walk' });
+    p3.place(3.2, -0.45, 8.2, 0);
+    scene.add(p3.root);
+    people.push(p3);
+    // 前庭散步：只在前院步道两侧来回走（原来终点 z=3.4 在门内，人会穿过关闭的门站在门口）
+    p3.walkTo([[3.4, -0.45, 9.6], [0.8, -0.45, 10.2], [-1.8, -0.45, 9.4], [-3.4, -0.45, 10.4]], 0.95, function () {
+      p3.setPose('idle');
+    });
+  })();
+
+  /* ---------------- 特效 ---------------- */
+  const fire = HV.fxSys.Fire(scene);
+  const rain = HV.fxSys.Rain(scene, { count: 800, w: 17, d: 15, h: 9, x: 0, z: 0, y: -0.5 });
+  const airflow = HV.fxSys.Airflow(scene);
+  const flows = HV.fxSys.FlowLines(scene);
+  const evac = HV.fxSys.EvacRoute(scene);
+
+  /* ---------------- 标签系统 ---------------- */
+  const labelLayer = document.getElementById('labels');
+  const labels = [];
+  function addLabel(text, pos, cls, key) {
+    const el = document.createElement('div');
+    el.className = 'lbl ' + (cls || '');
+    el.innerHTML = (cls && cls.indexOf('room') < 0 ? '<i></i>' : '') + '<span>' + text + '</span>';
+    labelLayer.appendChild(el);
+    const o = { el: el, pos: pos.clone ? pos.clone() : new T.Vector3(pos[0], pos[1], pos[2]), key: key, on: true };
+    labels.push(o);
+    return o;
+  }
+  const _v = new T.Vector3();
+  function updateLabels() {
+    const w = window.innerWidth, h = window.innerHeight;
+    for (let i = 0; i < labels.length; i++) {
+      const L = labels[i];
+      if (!L.on || (L.check && !L.check())) { L.el.style.opacity = 0; continue; }
+      _v.copy(L.pos).project(camera);
+      if (_v.z > 1) { L.el.style.opacity = 0; continue; }
+      const x = (_v.x * 0.5 + 0.5) * w, y = (-_v.y * 0.5 + 0.5) * h;
+      L.el.style.transform = 'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px)';
+      L.el.style.opacity = 1;
+    }
+  }
+
+  /* ---------------- 选择 / 悬停 ---------------- */
+  const ray = new T.Raycaster();
+  const mouse = new T.Vector2(-2, -2);
+  let hovered = null;
+
+  function pick(ev) {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
+    mouse.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(mouse, camera);
+    const hits = ray.intersectObjects(scene.children, true);
+    for (let i = 0; i < hits.length; i++) {
+      let o = hits[i].object;
+      while (o) {
+        if (o.userData && o.userData.comp) return { obj: o, data: o.userData.comp, point: hits[i].point };
+        o = o.parent;
+      }
+    }
+    return null;
+  }
+
+  canvas.addEventListener('pointermove', function (e) {
+    const hit = pick(e);
+    if (hit) {
+      canvas.style.cursor = 'pointer';
+      if (hovered !== hit.obj) {
+        hovered = hit.obj;
+        HV.ui.showTip(hit.data.name, e.clientX, e.clientY);
+      } else {
+        HV.ui.moveTip(e.clientX, e.clientY);
+      }
+    } else {
+      canvas.style.cursor = 'grab';
+      if (hovered) { hovered = null; HV.ui.hideTip(); }
+    }
+  });
+  canvas.addEventListener('pointerdown', function () { canvas.style.cursor = 'grabbing'; });
+  canvas.addEventListener('pointerup', function () { canvas.style.cursor = hovered ? 'pointer' : 'grab'; });
+  let downXY = null;
+  canvas.addEventListener('pointerdown', function (e) { downXY = [e.clientX, e.clientY]; });
+  canvas.addEventListener('click', function (e) {
+    if (downXY && (Math.abs(e.clientX - downXY[0]) > 5 || Math.abs(e.clientY - downXY[1]) > 5)) return;
+    const hit = pick(e);
+    if (hit) {
+      HV.select(hit.obj, hit.data);
+    } else {
+      HV.select(null);
+    }
+  });
+
+  /* ---------------- 相机动画 ---------------- */
+  let camTween = null;
+  HV.flyTo = function (pos, target, dur, fov) {
+    camTween = {
+      t: 0, dur: dur || 1.15,
+      p0: camera.position.clone(), p1: new T.Vector3().fromArray(pos),
+      t0: controls.target.clone(), t1: new T.Vector3().fromArray(target),
+      f0: camera.fov, f1: fov || 38
+    };
+  };
+  const easeIO = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+  // 室外 + 室内机位（室内机位与 docs/renders/furniture 的效果图同机位对应）
+  HV.CAMS = {
+    overview: { p: [19.4, 12.2, 22.6], t: [1.6, 3.0, 0.1], fov: 37 },
+    front: { p: [0.5, 6.2, 28], t: [0, 3.7, 0], fov: 36 },
+    entry: { p: [3.6, 2.2, 12.5], t: [-0.4, 2.3, 3.4], fov: 40 },
+    living: { p: [-2.30, 1.50, 3.84], t: [-5.20, 1.00, 1.60], fov: 62 },
+    f2: { p: [13.5, 9.8, 16.5], t: [0.2, 4.4, 0.4], fov: 38 },
+    top: { p: [0.01, 34, 13], t: [0, 0, 0.4], fov: 34 },
+    garden: { p: [-15, 3.4, 15], t: [-2, 3, 2], fov: 42 },
+    drill: { p: [13.5, 10.8, 17], t: [0.6, 2.8, -0.8], fov: 42 },
+    // ---- 室内 ----
+    dining: { p: [-1.42, 1.52, -0.42], t: [-4.45, 0.98, -3.35], fov: 64 },
+    kitchen: { p: [2.95, 1.50, -1.78], t: [4.72, 1.16, -4.30], fov: 70 },
+    bed1: { p: [2.06, 1.50, 4.16], t: [5.12, 0.98, 2.18], fov: 68 },
+    bath1: { p: [2.58, 1.44, -1.22], t: [5.28, 1.06, 0.28], fov: 74 },
+    study: { p: [-2.70, 5.12, -0.28], t: [-4.95, 4.66, -3.30], fov: 66 },
+    master: { p: [1.98, 5.12, 2.62], t: [5.15, 4.58, 1.05], fov: 68 },
+    bath2: { p: [2.78, 5.18, -0.98], t: [4.95, 4.52, -3.60], fov: 80 },
+    terrace: { p: [2.05, 5.46, 3.06], t: [4.30, 4.45, 3.90], fov: 82 }
+  };
+  HV.goCam = function (name) {
+    const c = HV.CAMS[name];
+    if (c) HV.flyTo(c.p, c.t, 1.15, c.fov);
+  };
+
+  /* ---------------- 剖切 / 图层 ---------------- */
+  HV.layers = { roof: true, f2: true, cut: false, labels: true };
+  HV.applyLayers = function () {
+    const L = HV.layers;
+    house.groups.gRoof.visible = L.roof && L.f2 && !L.cut;
+    house.groups.g2.visible = L.f2;
+    house.groups.gF2.visible = L.f2;
+    house.groups.gFacade.visible = !L.cut;
+    house.groups.gF1.visible = true;
+    labelLayer.style.display = L.labels ? 'block' : 'none';
+  };
+
+  /* ---------------- 循环 ---------------- */
+  const clock = new T.Clock();
+  let fpsAcc = 0, fpsN = 0;
+  const fpsEl = document.getElementById('fps');
+
+  function tick() {
+    requestAnimationFrame(tick);
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    if (camTween) {
+      camTween.t += dt;
+      const k = easeIO(Math.min(1, camTween.t / camTween.dur));
+      camera.position.lerpVectors(camTween.p0, camTween.p1, k);
+      controls.target.lerpVectors(camTween.t0, camTween.t1, k);
+      camera.fov = camTween.f0 + (camTween.f1 - camTween.f0) * k;
+      camera.updateProjectionMatrix();
+      if (k >= 1) camTween = null;
+    }
+
+    controls.update();
+
+    // 人物
+    for (let i = 0; i < people.length; i++) people[i].update(dt);
+
+    fire.update(dt);
+    rain.update(dt);
+    airflow.update(dt);
+    flows.update(dt);
+    evac.update(dt);
+
+    if (HV.themes && HV.themes.update) HV.themes.update(dt);
+
+    updateLabels();
+
+    renderer.render(scene, camera);
+
+    fpsAcc += dt; fpsN++;
+    if (fpsAcc > 0.6) {
+      if (fpsEl) fpsEl.textContent = Math.round(fpsN / fpsAcc) + ' FPS';
+      fpsAcc = 0; fpsN = 0;
+    }
+  }
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  });
+
+  /* ---------------- 时钟 ---------------- */
+  function tickClock() {
+    const d = new Date();
+    const s = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    const el = document.getElementById('clock');
+    if (el) el.textContent = s;
+  }
+  tickClock(); setInterval(tickClock, 20000);
+
+  /* ---------------- 导出 ---------------- */
+  HV.app = {
+    scene: scene, camera: camera, renderer: renderer, controls: controls,
+    sun: sun, hemi: hemi, ambient: ambient, sky: sky, skyUniforms: skyUniforms,
+    stars: stars, people: people, fire: fire, rain: rain, airflow: airflow,
+    flows: flows, evac: evac, addLabel: addLabel, labels: labels
+  };
+
+  /* ---------------- 启动 ---------------- */
+  tick();
+
+  // 模型是异步装配的（GLB 解析 + 语义重建约 3~4s），等它就绪再撤加载页，
+  // 否则会先露出一个空场景。15s 兜底，避免异常时永久卡在加载页。
+  const bootT0 = Date.now();
+  (function waitModel() {
+    const ready = (HV.house && (HV.house.loaded || HV.house.error));
+    if (!ready && Date.now() - bootT0 < 15000) {
+      requestAnimationFrame(waitModel);
+      return;
+    }
+    const ld = document.getElementById('loading');
+    const bar = document.getElementById('loadBar');
+    if (bar) bar.style.width = '100%';
+    if (ld) ld.classList.add('done');
+    setTimeout(function () { if (ld) ld.style.display = 'none'; }, 800);
+
+    if (HV.themes && HV.themes.init) {
+      try { HV.themes.init(); } catch (e) { console.warn('[themes]', e); }
+    }
+    if (HV.ui && HV.ui.init) HV.ui.init();
+    HV.applyLayers();
+  })();
+})();
