@@ -349,6 +349,7 @@
       '<button class="btn ' + (S.scene === 'fire' ? 'danger on' : '') + '" onclick="HV.themes.safety.run(\'fire\')">火灾疏散</button>' +
       '<button class="btn ' + (S.scene === 'gas' ? 'danger on' : '') + '" onclick="HV.themes.safety.run(\'gas\')">燃气泄漏</button>' +
       '<button class="btn ' + (S.scene === 'fault' ? 'danger on' : '') + '" onclick="HV.themes.safety.run(\'fault\')">设备故障</button>' +
+      '<button class="btn ' + (S.scene === 'fall' ? 'danger on' : '') + '" onclick="HV.themes.safety.run(\'fall\')">跌倒监测</button>' +
       '<button class="btn" onclick="HV.themes.safety.run(\'call\')">一键呼叫</button>' +
       (S.scene ? '<button class="btn" onclick="HV.themes.safety.run(null)">结束演练</button>' : '') +
       '</div></div>');
@@ -393,8 +394,14 @@
       '<div class="kpi"><b data-v="lux">860<i>lx</i></b><span>客厅照度</span></div></div>');
 
     h.push('<div class="sec"><div class="sec-h"><h3>日照与采光</h3><span class="val" data-v="sunText">12:00 · 正南</span></div>' +
+      '<div class="btns" style="margin-bottom:6px">' + seasonBtns() + '</div>' +
+      '<div style="font-size:10px;color:var(--dim);margin-bottom:6px" data-v="seasonInfo"></div>' +
       '<div class="chart-box"><canvas class="chart" data-h="64" id="cSun"></canvas>' +
-      '<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-top:-2px"><span>06:00 日出</span><span>12:00 正午</span><span>18:00 日落</span></div></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-top:-2px"><span>05:00</span><span>太阳高度角</span><span>21:00</span></div></div>' +
+      '<div class="chart-box" style="padding:8px 12px;font-size:11px;line-height:1.9;margin-top:6px">' +
+      '<div style="display:flex;justify-content:space-between"><span style="color:var(--dim)">南向窗直射（挑檐 / 阳台未遮挡）</span><span class="mono" data-v="southSun">—</span></div>' +
+      '<div style="display:flex;justify-content:space-between"><span style="color:var(--dim)">室外温度</span><span class="mono"><span data-v="outT">—</span> °C</span></div>' +
+      '<div style="font-size:9.5px;color:var(--dim);line-height:1.5;margin-top:2px">挑檐与阳台夏季挡住高角度直射，冬季低角度阳光可照进室内</div></div>' +
       '<div class="slider-wrap" style="margin-top:8px"><input type="range" min="5" max="21" step="0.1" value="12" id="timeSlider">' +
       '<div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--dim)"><span>05:00</span><span>13:00</span><span>21:00</span></div></div>' +
       '</div>');
@@ -471,7 +478,7 @@
 
     h.push('<div class="sec"><div class="sec-h"><h3>设备控制</h3><span class="val">' + (S.sceneName || '手动') + '</span></div>' +
       toggleRow('智能照明', '12 路调光回路，色温 2700–5000K', 'light', S.light) +
-      toggleRow('空调新风', '客厅 26℃ · 新风 60m³/h', 'ac', S.ac) +
+      toggleRow('空调新风', '夏季制冷 26℃ / 冬季制热 20℃ · 新风 60m³/h', 'ac', S.ac) +
       toggleRow('电动窗帘', '日照联动，自动调节开度', 'curtain', S.curtain) +
       toggleRow('安防布防', '门窗磁 + 红外 + 摄像头', 'arm', S.arm) +
       '</div>');
@@ -512,7 +519,7 @@
     const C = HV.themes.comfort, G = HV.themes.green;
     if (current === 'comfort') {
       const cs = document.getElementById('cSun');
-      if (cs) lineChart(cs, [{ data: sunCurve(), color: '#e8b46a' }], { marker: (C.hour - 6) / 12 });
+      if (cs) lineChart(cs, [{ data: sunCurve(), color: '#e8b46a' }], { marker: (C.hour - 5) / 16 });
       const ct = document.getElementById('cTemp');
       if (ct) lineChart(ct, [{ data: C.tempSeries, color: '#d2ab6c' }, { data: C.outSeries, color: '#5aa9ff', fill: false, width: 1.2 }], { marker: C.hour / 23 });
     }
@@ -544,11 +551,16 @@
 
   function sunCurve() {
     const a = [];
-    for (let i = 0; i < 11; i++) {
-      const t = i / 10;
-      a.push(Math.max(0, Math.sin(t * Math.PI)) * 100);
+    for (let i = 0; i <= 32; i++) {
+      a.push(Math.max(0, HV.themes.solar(5 + i * 0.5).alt * 180 / Math.PI));
     }
     return a;
+  }
+  function seasonBtns() {
+    const cur = HV.themes.comfort.season;
+    return ['winter', 'equinox', 'summer'].map(function (k) {
+      return '<button class="btn ' + (cur === k ? 'on' : '') + '" onclick="HV.themes.setSeason(\'' + k + '\')">' + HV.themes.SEASONS[k].name + '</button>';
+    }).join('');
   }
 
   /* ---------------- 底部控制坞 ---------------- */
@@ -576,6 +588,7 @@
         '<button class="btn" onclick="HV.themes.safety.run(\'fire\')">火灾</button>' +
         '<button class="btn" onclick="HV.themes.safety.run(\'gas\')">燃气</button>' +
         '<button class="btn" onclick="HV.themes.safety.run(\'fault\')">故障</button>' +
+        '<button class="btn" onclick="HV.themes.safety.run(\'fall\')">跌倒</button>' +
         '<button class="btn" onclick="HV.themes.safety.run(\'call\')">呼叫</button>' +
         '<button class="btn" onclick="HV.themes.safety.run(null)">复位</button></div>';
       h += '<div class="dock-group"><button class="btn ' + (HV.layers.cut ? 'on' : '') + '" onclick="HV.ui.toggleLayer(\'cut\')">剖切观察</button></div>';
@@ -615,7 +628,8 @@
   };
   function timeGroup() {
     const C = HV.themes.comfort;
-    return '<div class="dock-group"><span class="dock-label">时间</span>' +
+    return '<div class="dock-group"><span class="dock-label">季节</span>' + seasonBtns() + '</div>' +
+      '<div class="dock-group"><span class="dock-label">时间</span>' +
       '<button class="btn ' + (C.playing ? 'on' : '') + '" onclick="HV.themes.playDay()" title="播放一天">' + (C.playing ? '❚❚' : '▶') + '</button>' +
       '<input type="range" min="5" max="21" step="0.1" value="' + C.hour + '" id="dockTime" style="width:150px;margin:0 6px">' +
       '<span class="mono" id="dockTimeTxt" style="font-size:11px;color:#cfd6dd;width:42px">' + fmtHour(C.hour) + '</span></div>';

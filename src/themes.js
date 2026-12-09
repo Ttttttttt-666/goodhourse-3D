@@ -42,7 +42,18 @@
     };
   }
 
+  const LAT_DEG = 39.9, LAT = LAT_DEG * Math.PI / 180;
+  const SEASONS = {
+    winter: { name: '冬至', date: '12 月 22 日', day: 356, tMean: -3, tAmp: 5 },
+    equinox: { name: '春秋分', date: '3 月 21 日', day: 80, tMean: 14, tAmp: 6 },
+    summer: { name: '夏至', date: '6 月 21 日', day: 172, tMean: 27, tAmp: 5 }
+  };
+  TH.SEASONS = SEASONS;
+  TH.LAT_DEG = LAT_DEG;
+  const OVERHANG_D = 0.9, WIN_H = 2.7;
+
   const C = {
+    season: 'equinox',
     hour: 15.2,
     winOpen: false,
     shade: false,
@@ -81,21 +92,71 @@
     const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
     return ('0' + hh).slice(-2) + ':' + ('0' + mm).slice(-2);
   }
-  function sunFactor(h) {
-    const t = (h - 6) / 12 * Math.PI;
-    const alt = Math.max(0.02, Math.sin(Math.max(0, Math.min(Math.PI, t)))) * 1.08;
+  function declination() {
+    return 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + SEASONS[C.season].day) / 365);
+  }
+  // 太阳位置：高度角 alt、方位角 az（自正南起算，向西为正）、场景方向（+x 东，+z 南）
+  function solar(h) {
+    const d = declination();
+    const H = (h - 12) * 15 * Math.PI / 180;
+    const sinAlt = Math.sin(LAT) * Math.sin(d) + Math.cos(LAT) * Math.cos(d) * Math.cos(H);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(LAT) - Math.tan(d) * Math.cos(LAT));
+    return {
+      alt: alt, az: az,
+      dir: new T.Vector3(-Math.sin(az) * Math.cos(alt), Math.sin(alt), Math.cos(az) * Math.cos(alt))
+    };
+  }
+  function dayInfo() {
+    const d = declination();
+    const c = Math.max(-1, Math.min(1, -Math.tan(LAT) * Math.tan(d)));
+    const half = Math.acos(c) * 180 / Math.PI / 15;
+    return { rise: 12 - half, set: 12 + half, len: half * 2, noonAlt: 90 - LAT_DEG + d * 180 / Math.PI };
+  }
+  TH.solar = solar;
+  TH.dayInfo = dayInfo;
+  function dayOf(alt) {
     return Math.max(0, Math.min(1, (Math.sin(alt) - 0.02) / 0.45));
   }
+  function sunFactor(h) {
+    return dayOf(solar(h).alt);
+  }
+  // 南向窗直射：入射余弦 × 挑檐 / 阳台未遮挡比例
+  function southSun(h) {
+    const s = solar(h);
+    if (s.alt <= 0) return { cos: 0, open: 0 };
+    const cosI = Math.cos(s.alt) * Math.cos(s.az);
+    if (cosI <= 0) return { cos: 0, open: 0 };
+    const tanProfile = Math.tan(s.alt) / Math.cos(s.az);
+    const open = Math.max(0, Math.min(1, 1 - tanProfile * OVERHANG_D / WIN_H));
+    return { cos: cosI, open: open };
+  }
+  TH.southSun = southSun;
   function outTemp(h) {
-    return 21 + Math.sin((h - 9) / 24 * Math.PI * 2) * 6;
+    const se = SEASONS[C.season];
+    return se.tMean + Math.sin((h - 9) / 24 * Math.PI * 2) * se.tAmp;
   }
   function indoorTemp(h, day) {
     const out = outTemp(h);
-    let t = 23.2 + (out - 21) * 0.22 + day * (C.shade ? 1.3 : 2.6);
+    const ss = southSun(h);
+    const direct = ss.cos * ss.open * (C.shade ? 0.58 : 1);
+    let t = 22 + (out - 21) * 0.3 + day * 0.8 + direct * 3.5;
     if (C.winOpen) t += (out - t) * 0.35;
     if (S.ac && t > 26) t = 26 + (t - 26) * 0.25;
+    if (S.ac && t < 20) t = 20 - (20 - t) * 0.25;
     return t;
   }
+  TH.setSeason = function (key) {
+    if (!SEASONS[key] || key === C.season) return;
+    C.season = key;
+    C.setTempSeries();
+    if (TH._sunPaths) for (const k in TH._sunPaths) TH._sunPaths[k].material.opacity = k === key ? 0.55 : 0.12;
+    C.setHour(C.hour);
+    HV.ui.renderPanel(true);
+    HV.ui.buildDock();
+    const di = dayInfo(), se = SEASONS[key];
+    HV.ui.toast(se.name + '（' + se.date + '）：正午高度角 ' + di.noonAlt.toFixed(1) + '°，日照 ' + di.len.toFixed(1) + ' h');
+  };
   function refreshComfort() {
     C.temp = indoorTemp(C.hour, C.dayFactor);
     C.hum = 46 + (C.winOpen ? 6 : 0) - (S.ac ? 4 : 0);
@@ -123,33 +184,35 @@
   };
 
   function dirName(h) {
-    if (h < 8) return '东南';
-    if (h < 11) return '东南偏南';
-    if (h < 13.5) return '正南';
-    if (h < 16) return '西南偏南';
-    return '西南';
+    const s = solar(h);
+    if (s.alt <= 0) return '日落后';
+    const bearing = (180 + s.az * 180 / Math.PI + 360) % 360;
+    const names = ['正北', '东北', '正东', '东南', '正南', '西南', '正西', '西北'];
+    return names[Math.round(bearing / 45) % 8] + ' · 高度角 ' + Math.round(s.alt * 180 / Math.PI) + '°';
+  }
+  // 天空配色按「等效时刻」取：日出映射到 6 点、日落映射到 18 点
+  function skyHour(h) {
+    const di = dayInfo();
+    const e = h < 12 ? 12 - (12 - h) * 6 / (12 - di.rise) : 12 + (h - 12) * 6 / (di.set - 12);
+    return Math.max(0, Math.min(24, e));
   }
 
   function applySun(h) {
     const app = A();
-    const t = (h - 6) / 12 * Math.PI;
-    const alt = Math.max(0.02, Math.sin(Math.max(0, Math.min(Math.PI, t)))) * 1.08;
-    const az = Math.PI / 2 - t;
-    const dir = new T.Vector3(
-      Math.sin(az) * Math.cos(alt),
-      Math.sin(alt),
-      Math.cos(az) * Math.cos(alt)
-    ).normalize();
-    C.sunDir.copy(dir);
+    const so = solar(h);
+    C.sunAlt = so.alt;
+    const lit = Math.max(0.02, so.alt);
+    const dir = new T.Vector3(-Math.sin(so.az) * Math.cos(lit), Math.sin(lit), Math.cos(so.az) * Math.cos(lit)).normalize();
+    C.sunDir.copy(so.dir);
 
-    const day = Math.max(0, Math.min(1, (dir.y - 0.02) / 0.45));
+    const day = dayOf(so.alt);
     C.dayFactor = day;
 
     app.sun.position.copy(dir).multiplyScalar(46);
     app.sun.position.y = Math.max(2, app.sun.position.y);
     app.sun.target.position.set(0, 0, 0);
     app.sun.intensity = 0.15 + day * 2.75;
-    const sk = skyAt(h);
+    const sk = skyAt(skyHour(h));
     app.sun.color.copy(sk.sun);
 
     app.skyUniforms.topColor.value.copy(sk.top);
@@ -273,11 +336,13 @@
     },
     pvPower: function (h) {
       if (!G.pvOn) return 0;
-      const t = (h - 6) / 12 * Math.PI;
-      if (t <= 0 || t >= Math.PI) return 0;
-      const s = Math.sin(t);
+      const alt = solar(h).alt;
+      if (alt <= 0.02) return 0;
+      const sa = Math.sin(alt);
+      const dni = 1.353 * Math.pow(0.7, Math.pow(1 / sa, 0.678));
+      const ghi = dni * sa;
       const wet = h >= G.rainFrom && h < G.rainTo;
-      return PV_KWP * PV_PR * 0.7 * s * s * (wet ? 0.25 : 1);
+      return PV_KWP * PV_PR * ghi * (wet ? 0.25 : 1);
     },
     loadPower: function (h) {
       return G.dayUse() * LOAD_SHAPE[Math.floor(h) % 24] / LOAD_SUM;
@@ -448,6 +513,10 @@
     evacActual: null,
     emLight: null,
     powerCut: false,
+    elder: null,
+    helper: null,
+    fallK: 0,
+    fallTarget: 0,
     setStatus: function (data, st) {
       // GLB 精修模式没有构件语义表，find() 会返回空 → 直接跳过，不中断演练
       if (!data) return;
@@ -469,6 +538,14 @@
       SAFE.sceneName = '未启动';
       SAFE.fireOut = false;
       SAFE.evacActual = null;
+      SAFE.fallTarget = 0;
+      SAFE.fallK = 0;
+      [SAFE.elder, SAFE.helper].forEach(function (p) {
+        if (!p) return;
+        p.stop();
+        p.root.visible = false;
+        p.root.rotation.x = 0;
+      });
       HV.house.windows.forEach(function (w) { w.forceOpen = false; });
       applyComfort();
       if (SAFE.emLight) SAFE.emLight.visible = false;
@@ -493,6 +570,10 @@
     cutPower: function () {
       SAFE.powerCut = true;
       HV.house.lamps.forEach(function (L) { L.target = 0; });
+    },
+    roomLamp: function (room, k) {
+      SAFE.powerCut = true;
+      HV.house.lamps.forEach(function (L) { if (L.room === room) L.target = k; });
     },
     addLog: function (m, k) {
       const sec = Math.floor(SAFE.t);
@@ -608,6 +689,34 @@
           { t: 7.0, f: function () { SAFE.setStatus(power, 'warn'); SAFE.addLog('配电箱 A 相温升偏高（62℃），建议检查端子', 'warn'); } }
         ];
         HV.ui.toast('设备故障演练已启动');
+      } else if (kind === 'fall') {
+        SAFE.sceneName = '老人跌倒监测';
+        const radar = find('跌倒');
+        if (SAFE.evacPerson) SAFE.evacPerson.root.visible = false;
+        HV.layers.cut = true; HV.layers.roof = true; HV.layers.f2 = false;
+        HV.applyLayers();
+        HV.goCam('fall');
+        SAFE.elder = SAFE.elder || makeExtraPerson({ h: 1.6, shirt: 0x8c7f6e, pants: 0x4a4e57, hair: 0xd9d9d9, female: true });
+        SAFE.helper = SAFE.helper || makeExtraPerson({ h: 1.74, shirt: 0x2f6fb0, pants: 0x2c333d });
+        const el = SAFE.elder;
+        el.stop();
+        el.root.rotation.x = 0;
+        el.place(FALL_WALK[0][0], FALL_WALK[0][1], FALL_WALK[0][2], Math.PI);
+        el.root.visible = true;
+        SAFE.helper.root.visible = false;
+        SAFE.timers = [
+          { t: 0.2, f: function () {
+            SAFE.addLog('夜间老人起身如厕，人体感应夜灯点亮 30%', 'ok');
+            SAFE.roomLamp('bed1', 0.3);
+          } },
+          { t: 1.2, f: function () {
+            el.walkTo(FALL_WALK, 0.5, function () {
+              SAFE.fallTarget = 1;
+              SAFE.timers.push.apply(SAFE.timers, afterFall(radar));
+            });
+          } }
+        ];
+        HV.ui.toast('跌倒监测演练已启动');
       } else if (kind === 'call') {
         SAFE.sceneName = '一键紧急呼叫';
         SAFE.timers = [
@@ -640,8 +749,53 @@
     return EVAC_DELAY + L / EVAC_SPEED;
   })();
 
+  // 跌倒演练：老人自床尾走向卧室门，在地毯边缘向前跌倒；救援人员自入户门进入
+  const FALL_WALK = [[2.6, 0.02, 4.15], [2.55, 0.02, 3.3]];
+  const HELP_PATH = [
+    [-0.2, -0.45, 9.6], [-0.2, -0.45, 6.2], [-0.2, -0.1, 4.9], [0.05, 0.0, 3.9],
+    [0.6, 0.0, 2.4], [1.2, 0.0, 1.45], [2.25, 0.0, 1.45], [2.1, 0.0, 2.2]
+  ];
+
+  function afterFall(radar) {
+    const t0 = SAFE.t;
+    return [
+      { t: t0 + 0.8, f: function () {
+        if (radar) SAFE.setStatus(radar, 'bad');
+        SAFE.addLog('毫米波雷达 FD-01 检测到跌倒：头部高度 1.5 m → 0.2 m，随后静止', 'bad');
+        SAFE.roomLamp('bed1', 1);
+      } },
+      { t: t0 + 2.6, f: function () { SAFE.addLog('语音询问「您还好吗？需要帮助吗？」—— 无应答', 'warn'); } },
+      { t: t0 + 4.2, f: function () {
+        SAFE.addLog('自动呼叫家属与社区医生，推送位置：一层卧室；智能门锁远程开锁', 'ok');
+        HV.house.doors.forEach(function (d) { d.target = d.sign * 1.05; });
+        const hp = SAFE.helper;
+        hp.stop();
+        hp.root.visible = true;
+        hp.walkTo(HELP_PATH, 1.5, function () {
+          const last = HELP_PATH[HELP_PATH.length - 1];
+          hp.place(last[0], last[1], last[2], Math.PI / 2);
+          SAFE.addLog('家属 / 社区医生到场（演示已压缩路程时间），扶起老人并检查', 'ok');
+          SAFE.fallTarget = 0;
+          if (radar) SAFE.setStatus(radar, 'warn');
+          SAFE.timers.push({ t: SAFE.t + 1.5, f: function () { SAFE.addLog('生成健康随访记录，雷达继续 24 h 监测', 'ok'); } });
+        });
+      } },
+      { t: t0 + 5.4, f: function () { SAFE.addLog('雷达非接触监测：心率 92 次/分，呼吸 18 次/分，已同步给医生', 'warn'); } }
+    ];
+  }
+
+  function makeExtraPerson(opts) {
+    const p = HV.createPerson(opts);
+    p.isDrill = true;
+    p.root.visible = false;
+    A().scene.add(p.root);
+    A().people.push(p);
+    return p;
+  }
+
   function makeEvacPerson() {
     const p = HV.createPerson({ h: 1.7, shirt: 0xcfd3d6, pants: 0x37414d, female: false });
+    p.isDrill = true;
     p.root.visible = false;
     A().scene.add(p.root);
     A().people.push(p);
@@ -658,6 +812,11 @@
       vals.hum = Math.round(C.hum) + '<i>%</i>';
       vals.lux = Math.round(C.lux) + '<i>lx</i>';
       vals.sunText = fmt(C.hour) + ' · ' + dirName(C.hour);
+      const di = dayInfo(), se = SEASONS[C.season];
+      vals.seasonInfo = '北京 ' + LAT_DEG + '°N · ' + se.name + '（' + se.date + '） · 日出 ' + fmt(di.rise) + ' · 日落 ' + fmt(di.set) + ' · 日照 ' + di.len.toFixed(1) + ' h';
+      const ss = southSun(C.hour);
+      vals.southSun = ss.cos > 0 ? Math.round(ss.open * 100) + '%' : '—';
+      vals.outT = outTemp(C.hour).toFixed(1);
       vals.temp2 = C.temp.toFixed(1);
       vals.hum2 = Math.round(C.hum);
       vals.co2v = Math.round(C.co2);
@@ -744,7 +903,7 @@
     S.cur = name;
     S.enter = (name === 'home' || name === 'guest');
     // 场景时段：影音 / 睡眠 切换至傍晚，增强氛围
-    const hh = (name === 'movie' || name === 'sleep') ? 19.3 : 15.2;
+    const hh = (name === 'movie' || name === 'sleep') ? Math.min(21, dayInfo().set + 1) : 15.2;
     if (Math.abs(C.hour - hh) > 0.01) C.setHour(hh);
     S.sceneName = S.sceneNamesRaw[name] || '日常';
     TH.smartManual = true;
@@ -896,6 +1055,13 @@
       TH._armGroup.children.forEach(function (m) { m.material.opacity = k; });
     }
 
+    // 跌倒姿态：绕世界 X 轴向前倒地 / 扶起
+    if (SAFE.elder && SAFE.elder.root.visible) {
+      SAFE.fallK += (SAFE.fallTarget - SAFE.fallK) * Math.min(1, dt * (SAFE.fallTarget ? 7 : 2.5));
+      SAFE.elder.root.rotation.x = -Math.PI / 2 * SAFE.fallK;
+      SAFE.elder.root.position.y = 0.02 + 0.12 * SAFE.fallK;
+    }
+
     // 安全：计时与脉冲
     if (SAFE.scene) {
       SAFE.t += dt;
@@ -956,8 +1122,7 @@
       // 太阳球位置
       if (TH._sunBall) {
         TH._sunBall.position.copy(C.sunDir).multiplyScalar(46);
-        TH._sunBall.position.y = Math.max(-4, TH._sunBall.position.y);
-        TH._sunBall.material.opacity = C.dayFactor > 0.02 ? 1 : 0;
+        TH._sunBall.material.opacity = C.sunAlt > 0 ? 1 : 0;
       }
     }
   };
@@ -992,18 +1157,24 @@
     });
     app.scene.add(TH._armGroup);
 
-    // 太阳轨迹
-    const pts = [];
-    for (let i = 0; i <= 40; i++) {
-      const h = 5.4 + i / 40 * 13.2;
-      const tt = (h - 6) / 12 * Math.PI;
-      const alt = Math.sin(tt) * 1.08;
-      const az = Math.PI / 2 - tt;
-      pts.push(new T.Vector3(Math.sin(az) * Math.cos(alt), Math.sin(alt), Math.cos(az) * Math.cos(alt)).multiplyScalar(46));
-    }
-    const sg = new T.BufferGeometry().setFromPoints(pts);
-    TH._sunPath = new T.Line(sg, new T.LineDashedMaterial({ color: 0xffffff, dashSize: 1.2, gapSize: 1.2, transparent: true, opacity: 0.18 }));
-    TH._sunPath.computeLineDistances();
+    // 太阳轨迹：冬至 / 春秋分 / 夏至三条，当前季节高亮
+    TH._sunPath = new T.Group();
+    TH._sunPaths = {};
+    const keep = C.season;
+    Object.keys(SEASONS).forEach(function (k) {
+      C.season = k;
+      const di = dayInfo(), pts = [];
+      for (let i = 0; i <= 48; i++) {
+        const h = di.rise - 0.15 + i / 48 * (di.len + 0.3);
+        pts.push(solar(h).dir.multiplyScalar(46));
+      }
+      const ln = new T.Line(new T.BufferGeometry().setFromPoints(pts),
+        new T.LineDashedMaterial({ color: k === 'summer' ? 0xffc27a : k === 'winter' ? 0x9cc7ff : 0xffffff, dashSize: 1.2, gapSize: 1.2, transparent: true, opacity: k === keep ? 0.55 : 0.12 }));
+      ln.computeLineDistances();
+      TH._sunPaths[k] = ln;
+      TH._sunPath.add(ln);
+    });
+    C.season = keep;
     TH._sunPath.visible = false;
     app.scene.add(TH._sunPath);
     TH._sunBall = new T.Mesh(new T.SphereGeometry(0.9, 16, 12), new T.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0.95 }));
@@ -1023,7 +1194,29 @@
       l.floor = (r[2] > 3.6) ? 2 : 1;
       TH._roomLabels.push(l);
     });
-    const KEYLBL = ['SD-01', '可燃气体', '应急照明', '玻璃栏板', '智能门锁', '室外消火栓'];
+    // 适老化：一层卧室吸顶毫米波跌倒监测雷达（运行时补充的构件）
+    (function () {
+      const g = new T.Group();
+      g.position.set(3.0, 3.36, 2.6);
+      const body = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.04, 20), new T.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 }));
+      g.add(body);
+      const dot = new T.Mesh(new T.SphereGeometry(0.02, 10, 8), new T.MeshStandardMaterial({ color: 0x111111, emissive: 0x36ff9a, emissiveIntensity: 1.2 }));
+      dot.position.y = -0.025;
+      g.add(dot);
+      const data = {
+        type: 'sensor', name: '毫米波跌倒监测雷达 FD-01', status: 'ok', loc: '一层卧室',
+        fn: '60GHz 毫米波非接触监测人体姿态、呼吸与心率；检测到跌倒且持续静止时自动语音询问，无应答即呼叫家属与社区医生。不使用摄像头，保护隐私。',
+        maint: '每季度检查安装角度与供电；每年校准一次呼吸 / 心率测量。',
+        dot: dot
+      };
+      g.userData.comp = data;
+      g.traverse(function (o) { if (o.isMesh) o.userData.comp = data; });
+      if (HV.house.groups && HV.house.groups.g1) HV.house.groups.g1.attach(g); else app.scene.add(g);
+      HV.house.comps.push({ obj: g, data: data });
+    })();
+    HV.CAMS.fall = { p: [3.4, 6.6, 5.2], t: [2.5, 0.2, 2.4], fov: 52 };
+
+    const KEYLBL = ['SD-01', '可燃气体', '应急照明', '玻璃栏板', '智能门锁', '室外消火栓', '跌倒'];
     TH._compLabels = HV.house.comps.map(function (c) {
       const p = new T.Vector3();
       c.obj.getWorldPosition(p);

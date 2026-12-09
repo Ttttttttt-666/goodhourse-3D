@@ -276,6 +276,8 @@
     house.groups.gFacade.visible = !L.cut;
     house.groups.gF1.visible = true;
     labelLayer.style.display = L.labels ? 'block' : 'none';
+    // 二层的场景人物随「二层」图层显隐（演练人物另行控制）
+    people.forEach(function (p) { if (!p.isDrill && p.root.position.y > 3) p.root.visible = L.f2; });
   };
 
   /* ---------------- 循环 ---------------- */
