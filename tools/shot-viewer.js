@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const puppeteer = require(path.join('C:/temp/pptr', 'node_modules', 'puppeteer-core'));
+const puppeteer = require('puppeteer-core');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = process.argv[2] || path.join(ROOT, 'docs', 'viewer');

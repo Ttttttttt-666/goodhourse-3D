@@ -7,8 +7,8 @@ echo   正在启动本地服务 http://localhost:8080
 echo   关闭本窗口即停止服务
 echo ============================================
 echo.
-echo 提示：Blender 精修模型（.glb）必须通过 http 加载，
-echo       直接双击 index.html 会看不到精修模式。
+echo 提示：直接双击 index.html 也能运行（使用内嵌模型）；
+echo       通过 http 打开时直接读取 .glb，加载更快。
 echo.
 start "" http://localhost:8080/index.html
 python -m http.server 8080

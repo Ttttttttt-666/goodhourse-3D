@@ -90,7 +90,7 @@ const EDGE = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe
   }, b64);
 
   fs.mkdirSync(path.join(ROOT, 'docs', 'reports'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'three-regress.json'), JSON.stringify({ glb: GLB, errs, res }, null, 1));
+  fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'three-regress.json'), JSON.stringify({ glb: path.relative(ROOT, GLB).split(path.sep).join('/'), errs, res }, null, 1));
   fs.mkdirSync(path.join(ROOT, 'docs', 'renders'), { recursive: true });
   await page.screenshot({ path: path.join(ROOT, 'docs', 'renders', 'three_check.png') });
   console.log(JSON.stringify({ errs, res: { ...res, glass: res.glass.length } }, null, 1));

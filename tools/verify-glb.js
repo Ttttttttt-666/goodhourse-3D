@@ -78,7 +78,7 @@ const EDGE = [
     };
   }, b64);
 
-  const out = { glb: GLB, bytes: fs.statSync(GLB).size, errs, gltf: res };
+  const out = { glb: path.relative(ROOT, GLB).split(path.sep).join('/'), bytes: fs.statSync(GLB).size, errs, gltf: res };
   if (meta && meta.three) {
     const src = meta.three;
     const d = (a, b) => +(a - b).toFixed(4);

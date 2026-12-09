@@ -61,7 +61,7 @@ const EDGE = [
   }
 
   console.log(JSON.stringify({
-    out: OUT,
+    out: path.relative(ROOT, OUT).split(path.sep).join('/'),
     bytes: stat.size,
     exportMs: ms,
     errs,

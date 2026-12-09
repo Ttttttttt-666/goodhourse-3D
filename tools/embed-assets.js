@@ -35,7 +35,7 @@ const js = head +
 
 fs.writeFileSync(OUT, js, 'utf8');
 console.log(JSON.stringify({
-  out: OUT,
+  out: path.relative(ROOT, OUT).split(path.sep).join('/'),
   glbMB: +(buf.length / 1048576).toFixed(2),
   jsMB: +(fs.statSync(OUT).size / 1048576).toFixed(2),
   metaBytes: meta.length

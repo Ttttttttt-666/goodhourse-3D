@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.blend1
+node_modules/
+dist/
+export/
+house-viewer-deliverable.zip
+docs/spatial/
+docs/furn-int/
+docs/viewer/
+docs/glb-verify.png
