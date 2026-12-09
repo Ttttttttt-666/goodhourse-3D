@@ -21,8 +21,6 @@ python -m http.server 8080
 > 依赖已全部本地化在 `lib/` 目录（three.js r147），不依赖 CDN，断网也能运行。
 >
 > 双击（file://）时页面加载 `models/*_inline.js` 内嵌模型；走 http 时直接读取 `.glb`，两种方式都显示精修模型。
->
-> 仓库用 **Git LFS** 存放 Blender 源文件（`.blend`）、HDRI（`.hdr`）、EXR 贴图和 `renders/` 下的 PNG 原图。只看网页不需要这些文件；如需完整克隆，先执行 `git lfs install` 再 `git clone`。网页运行所需的 `.glb`、内嵌模型 JS 和贴图都是普通 git 文件，直接下载 ZIP 即可运行。
 
 ---
 
@@ -529,7 +527,7 @@ Blender           VALIDATION 集合 + 5 个彩色子集合（不导出 GLB）
 - **人物行走修复**：`person.js` 原来用整段长度判断是否到达路点，角色会越过第一个路点一直走下去，疏散人员到不了集合点；现改为按剩余距离判断。
 - 底部控制坞补上「会客」，舒适 / 绿色两个模块加时间轴与 ▶ 一天播放。
 - 工具脚本去掉写死的 `C:/temp/pptr` 和 `D:/work Buddy/...` 本机路径，报告里改为相对路径。
-- 仓库改用 Git LFS 存放 `.blend` / `.hdr` / `.exr` / 渲染 PNG，删除与解压目录重复的 `Grass001_1K-JPG.zip` 和 `__pycache__`，新增 `.gitignore`。
+- 删除与解压目录重复的 `Grass001_1K-JPG.zip` 和 `__pycache__`，新增 `.gitignore`。
 
 ## 二十八、说明
 
