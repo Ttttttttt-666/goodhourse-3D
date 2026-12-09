@@ -77,6 +77,15 @@
       x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke();
     }
 
+    if (typeof opt.marker === 'number') {
+      const mxx = pad + (w - pad * 2) * Math.max(0, Math.min(1, opt.marker));
+      x.save();
+      x.setLineDash([3, 3]);
+      x.strokeStyle = 'rgba(255,255,255,.35)';
+      x.beginPath(); x.moveTo(mxx, 0); x.lineTo(mxx, h); x.stroke();
+      x.restore();
+    }
+
     series.forEach(function (s) {
       const col = s.color || '#d2ab6c';
       if (s.fill !== false) {
@@ -417,18 +426,21 @@
       '<div class="kpi"><b data-v="pv">18.6<i>kWh</i></b><span>今日发电</span></div>' +
       '<div class="kpi"><b data-v="water">0.42<i>t</i></b><span>雨水回用</span></div>' +
       '<div class="kpi"><b data-v="co2">12.4<i>kg</i></b><span>减碳量</span></div></div>');
+    h.push('<div class="chart-box" style="padding:8px 12px;font-size:11px;display:flex;justify-content:space-between">' +
+      '<span style="color:var(--dim)">当前光伏功率 <b class="mono" data-v="pvNow">0.00</b> kW</span>' +
+      '<span style="color:var(--dim)">雨水箱 <b class="mono" data-v="tankPct">62</b>%</span></div>');
 
     h.push('<div class="sec"><div class="sec-h"><h3>系统开关</h3></div>' +
       toggleRow('屋顶光伏', '15 块 550W 组件，装机 8.25kWp', 'pv', G.pvOn) +
-      toggleRow('雨水回收', '屋面雨水经弃流、过滤后存入 3m³ 水箱', 'rain', G.rainOn) +
-      toggleRow('节能运行', '夜间降低待机功耗，空调设定 26℃', 'eco', G.eco) +
+      toggleRow('降雨 / 雨水回收', '雨天光伏出力约 25%；雨水存入 3m³ 水箱，雨停后用于灌溉', 'rain', G.rainOn) +
+      toggleRow('节能运行', '空调 26℃ 用电 −18%，照明 −10%，待机 −50%', 'eco', G.eco) +
       '</div>');
 
-    h.push('<div class="sec"><div class="sec-h"><h3>发用电曲线</h3><span class="val">kWh</span></div>' +
+    h.push('<div class="sec"><div class="sec-h"><h3>发用电曲线（24h）</h3><span class="val">kW</span></div>' +
       '<div class="chart-box"><canvas class="chart" data-h="80" id="cEnergy"></canvas>' +
       '<div class="legend" style="margin-top:6px;font-size:9.5px"><span><i style="background:#d2ab6c"></i>光伏发电</span><span><i style="background:#57d0c0"></i>家庭用电</span></div></div></div>');
 
-    h.push('<div class="sec"><div class="sec-h"><h3>能耗构成</h3><span class="val">今日 14.2 kWh</span></div>' +
+    h.push('<div class="sec"><div class="sec-h"><h3>能耗构成</h3><span class="val" data-v="useDay">今日 14.2 kWh</span></div>' +
       '<div class="chart-box"><canvas class="chart" data-h="58" id="cUse"></canvas>' +
       '<div class="legend" style="margin-top:5px;font-size:9px;gap:8px"><span>空调</span><span>照明</span><span>厨电</span><span>热水</span><span>其他</span></div></div></div>');
 
@@ -496,28 +508,37 @@
     UI.afterRender();
   };
 
-  UI.afterRender = function () {
+  UI.drawCharts = function () {
     const C = HV.themes.comfort, G = HV.themes.green;
     if (current === 'comfort') {
       const cs = document.getElementById('cSun');
-      if (cs) lineChart(cs, [{ data: sunCurve(), color: '#e8b46a' }]);
+      if (cs) lineChart(cs, [{ data: sunCurve(), color: '#e8b46a' }], { marker: (C.hour - 6) / 12 });
       const ct = document.getElementById('cTemp');
-      if (ct) lineChart(ct, [{ data: HV.themes.comfort.tempSeries, color: '#d2ab6c' }, { data: HV.themes.comfort.outSeries, color: '#5aa9ff', fill: false, width: 1.2 }]);
-      const sl = document.getElementById('timeSlider');
-      if (sl) {
-        sl.value = C.hour;
-        sl.oninput = function () { HV.themes.comfort.setHour(parseFloat(sl.value)); };
-      }
+      if (ct) lineChart(ct, [{ data: C.tempSeries, color: '#d2ab6c' }, { data: C.outSeries, color: '#5aa9ff', fill: false, width: 1.2 }], { marker: C.hour / 23 });
     }
     if (current === 'green') {
       const ce = document.getElementById('cEnergy');
+      const sr = G.series();
       if (ce) lineChart(ce, [
-        { data: [0, 0.2, 1.4, 3.6, 5.8, 7.2, 7.8, 6.9, 5.1, 2.8, 0.9, 0], color: '#d2ab6c' },
-        { data: [1.1, 0.9, 0.8, 0.9, 1.2, 1.5, 1.7, 1.6, 1.9, 2.4, 2.1, 1.4], color: '#57d0c0', fill: false, width: 1.4 }
-      ]);
+        { data: sr.pv, color: '#d2ab6c' },
+        { data: sr.load, color: '#57d0c0', fill: false, width: 1.4 }
+      ], { marker: C.hour / 23 });
       const cu = document.getElementById('cUse');
-      if (cu) barChart(cu, [6.2, 1.8, 3.1, 2.2, 0.9], ['#d2ab6c', '#e6c98f', '#57d0c0', '#8fb7c9', '#6d7883']);
+      if (cu) barChart(cu, G.breakdown(), ['#d2ab6c', '#e6c98f', '#57d0c0', '#8fb7c9', '#6d7883']);
     }
+  };
+
+  UI.afterRender = function () {
+    const C = HV.themes.comfort;
+    UI.drawCharts();
+    if (current === 'comfort') {
+      const sl = document.getElementById('timeSlider');
+      if (sl) {
+        sl.value = C.hour;
+        sl.oninput = function () { C.playing = false; C.setHour(parseFloat(sl.value)); };
+      }
+    }
+    if (HV.themes && HV.themes.UIsetVals && HV.house) HV.themes.UIsetVals();
     UI.pulseT = 0;
   };
 
@@ -559,14 +580,13 @@
         '<button class="btn" onclick="HV.themes.safety.run(null)">复位</button></div>';
       h += '<div class="dock-group"><button class="btn ' + (HV.layers.cut ? 'on' : '') + '" onclick="HV.ui.toggleLayer(\'cut\')">剖切观察</button></div>';
     } else if (current === 'comfort') {
-      h += '<div class="dock-group"><span class="dock-label">时间</span>' +
-        '<input type="range" min="5" max="21" step="0.1" value="' + HV.themes.comfort.hour + '" id="dockTime" style="width:150px;margin:0 6px">' +
-        '<span class="mono" id="dockTimeTxt" style="font-size:11px;color:#cfd6dd;width:42px">' + fmtHour(HV.themes.comfort.hour) + '</span></div>';
+      h += timeGroup();
       h += '<div class="dock-group">' +
         '<button class="btn ' + (HV.themes.comfort.winOpen ? 'on' : '') + '" onclick="HV.themes.toggle(\'win\')">开窗</button>' +
         '<button class="btn ' + (HV.themes.comfort.shade ? 'on' : '') + '" onclick="HV.themes.toggle(\'shade\')">遮阳</button>' +
         '<button class="btn ' + (HV.themes.comfort.flowOn ? 'on' : '') + '" onclick="HV.themes.toggle(\'flow\')">气流</button></div>';
     } else if (current === 'green') {
+      h += timeGroup();
       h += '<div class="dock-group"><span class="dock-label">系统</span>' +
         '<button class="btn ' + (HV.themes.green.pvOn ? 'on' : '') + '" onclick="HV.themes.toggle(\'pv\')">光伏</button>' +
         '<button class="btn ' + (HV.themes.green.rainOn ? 'on' : '') + '" onclick="HV.themes.toggle(\'rain\')">雨水</button>' +
@@ -577,7 +597,8 @@
         '<button class="btn ' + (HV.themes.smart.cur === 'home' ? 'on' : '') + '" onclick="HV.themes.smart.scene(\'home\')">回家</button>' +
         '<button class="btn ' + (HV.themes.smart.cur === 'away' ? 'on' : '') + '" onclick="HV.themes.smart.scene(\'away\')">离家</button>' +
         '<button class="btn ' + (HV.themes.smart.cur === 'movie' ? 'on' : '') + '" onclick="HV.themes.smart.scene(\'movie\')">影音</button>' +
-        '<button class="btn ' + (HV.themes.smart.cur === 'sleep' ? 'on' : '') + '" onclick="HV.themes.smart.scene(\'sleep\')">睡眠</button></div>';
+        '<button class="btn ' + (HV.themes.smart.cur === 'sleep' ? 'on' : '') + '" onclick="HV.themes.smart.scene(\'sleep\')">睡眠</button>' +
+        '<button class="btn ' + (HV.themes.smart.cur === 'guest' ? 'on' : '') + '" onclick="HV.themes.smart.scene(\'guest\')">会客</button></div>';
     }
     dock.innerHTML = h;
     const sel = document.getElementById('dockRoom');
@@ -585,12 +606,20 @@
     const dt = document.getElementById('dockTime');
     if (dt) {
       dt.oninput = function () {
+        HV.themes.comfort.playing = false;
         HV.themes.comfort.setHour(parseFloat(dt.value));
         const tx = document.getElementById('dockTimeTxt');
         if (tx) tx.textContent = fmtHour(HV.themes.comfort.hour);
       };
     }
   };
+  function timeGroup() {
+    const C = HV.themes.comfort;
+    return '<div class="dock-group"><span class="dock-label">时间</span>' +
+      '<button class="btn ' + (C.playing ? 'on' : '') + '" onclick="HV.themes.playDay()" title="播放一天">' + (C.playing ? '❚❚' : '▶') + '</button>' +
+      '<input type="range" min="5" max="21" step="0.1" value="' + C.hour + '" id="dockTime" style="width:150px;margin:0 6px">' +
+      '<span class="mono" id="dockTimeTxt" style="font-size:11px;color:#cfd6dd;width:42px">' + fmtHour(C.hour) + '</span></div>';
+  }
   function camBtn(label, key) {
     return '<button class="btn" onclick="HV.goCam(\'' + key + '\')">' + label + '</button>';
   }

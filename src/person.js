@@ -204,10 +204,10 @@
         let walking = false;
 
         if (st.path) {
-          const a = st.path[st.seg], b = st.path[st.seg + 1];
+          const b = st.path[st.seg + 1];
           if (!b) { st.path = null; st.style = 'idle'; if (st.onDone) { var cb = st.onDone; st.onDone = null; cb(); } }
           else {
-            const d = new T.Vector3().subVectors(b, a);
+            const d = new T.Vector3().subVectors(b, root.position);
             const len = d.length();
             const step = st.speed * dt;
             if (len <= step) {

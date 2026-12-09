@@ -50,20 +50,30 @@
     temp: 24.6,
     hum: 52,
     lux: 860,
+    co2: 620,
+    playing: false,
     tempSeries: [],
     outSeries: [],
     sunDir: new T.Vector3(0, 1, 0),
     dayFactor: 1,
     blinds: [],
     setHour: function (h) {
-      C.hour = h;
-      applySun(h);
-      const st = document.getElementById('sunText');
-      if (st) st.textContent = fmt(h) + ' · ' + dirName(h);
+      C.hour = Math.max(5, Math.min(21, h));
+      applySun(C.hour);
+      refreshComfort();
+      G.recompute();
+      syncTimeInputs();
       UIsetVals();
-      if (TH.active === 'comfort') TH.renderCharts();
+      if (!C.playing) TH.renderCharts();
     },
-    setTempSeries: function () { }
+    setTempSeries: function () {
+      C.tempSeries.length = 0;
+      C.outSeries.length = 0;
+      for (let i = 0; i < 24; i++) {
+        C.outSeries.push(outTemp(i));
+        C.tempSeries.push(indoorTemp(i, sunFactor(i)));
+      }
+    }
   };
   TH.comfort = C;
 
@@ -71,6 +81,47 @@
     const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
     return ('0' + hh).slice(-2) + ':' + ('0' + mm).slice(-2);
   }
+  function sunFactor(h) {
+    const t = (h - 6) / 12 * Math.PI;
+    const alt = Math.max(0.02, Math.sin(Math.max(0, Math.min(Math.PI, t)))) * 1.08;
+    return Math.max(0, Math.min(1, (Math.sin(alt) - 0.02) / 0.45));
+  }
+  function outTemp(h) {
+    return 21 + Math.sin((h - 9) / 24 * Math.PI * 2) * 6;
+  }
+  function indoorTemp(h, day) {
+    const out = outTemp(h);
+    let t = 23.2 + (out - 21) * 0.22 + day * (C.shade ? 1.3 : 2.6);
+    if (C.winOpen) t += (out - t) * 0.35;
+    if (S.ac && t > 26) t = 26 + (t - 26) * 0.25;
+    return t;
+  }
+  function refreshComfort() {
+    C.temp = indoorTemp(C.hour, C.dayFactor);
+    C.hum = 46 + (C.winOpen ? 6 : 0) - (S.ac ? 4 : 0);
+    const sunLux = Math.max(0, C.dayFactor) * (C.shade ? 380 : 900);
+    C.lux = 60 + sunLux + (1 - C.dayFactor) * 120;
+  }
+  function co2Target() {
+    return C.winOpen ? 460 : (S.ac ? 640 : 980);
+  }
+  function syncTimeInputs() {
+    ['timeSlider', 'dockTime'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = C.hour;
+    });
+    const tx = document.getElementById('dockTimeTxt');
+    if (tx) tx.textContent = fmt(C.hour);
+    const st = document.getElementById('sunText');
+    if (st) st.textContent = fmt(C.hour) + ' · ' + dirName(C.hour);
+  }
+  TH.playDay = function () {
+    C.playing = !C.playing;
+    if (C.playing && C.hour >= 20.9) C.setHour(5);
+    HV.ui.buildDock();
+    HV.ui.toast(C.playing ? '开始播放一天（05:00–21:00）' : '已暂停');
+  };
+
   function dirName(h) {
     if (h < 8) return '东南';
     if (h < 11) return '东南偏南';
@@ -182,8 +233,9 @@
     const hs = HV.house;
     for (let i = 0; i < hs.windows.length; i++) {
       const w = hs.windows[i];
-      if (w.kind === 'slide') w.target = C.winOpen ? w.base + w.delta : w.base;
-      else w.target = C.winOpen ? w.sign * 0.88 : 0;
+      const open = C.winOpen || w.forceOpen;
+      if (w.kind === 'slide') w.target = open ? w.base + w.delta : w.base;
+      else w.target = open ? w.sign * 0.88 : 0;
     }
     // 遮阳
     C.blinds.forEach(function (b) {
@@ -195,14 +247,58 @@
   /* ============================================================
      绿色
      ============================================================ */
+  const PV_KWP = 8.25, PV_PR = 0.8, GRID_EF = 0.5703;
+  const USE_BASE = [6.2, 1.8, 3.1, 2.2, 0.9];
+  const LOAD_SHAPE = [0.45, 0.4, 0.38, 0.38, 0.4, 0.5, 0.75, 0.95, 0.7, 0.55, 0.55, 0.65,
+    0.8, 0.7, 0.6, 0.6, 0.7, 0.95, 1.25, 1.35, 1.3, 1.1, 0.85, 0.6];
+  const LOAD_SUM = LOAD_SHAPE.reduce(function (a, b) { return a + b; }, 0);
   const G = {
     pvOn: true,
     rainOn: false,
     eco: true,
-    gen: 18.6,
+    irrigating: false,
+    rainFrom: Infinity,
+    rainTo: Infinity,
+    gen: 0,
+    use: 0,
+    pvNow: 0,
     water: 0.42,
-    co2: 12.4,
-    tankK: 0.62
+    co2: 0,
+    tankK: 0.62,
+    breakdown: function () {
+      return G.eco ? [6.2 * 0.82, 1.8 * 0.9, 3.1, 2.2, 0.9 * 0.5] : USE_BASE.slice();
+    },
+    dayUse: function () {
+      return G.breakdown().reduce(function (a, b) { return a + b; }, 0);
+    },
+    pvPower: function (h) {
+      if (!G.pvOn) return 0;
+      const t = (h - 6) / 12 * Math.PI;
+      if (t <= 0 || t >= Math.PI) return 0;
+      const s = Math.sin(t);
+      const wet = h >= G.rainFrom && h < G.rainTo;
+      return PV_KWP * PV_PR * 0.7 * s * s * (wet ? 0.25 : 1);
+    },
+    loadPower: function (h) {
+      return G.dayUse() * LOAD_SHAPE[Math.floor(h) % 24] / LOAD_SUM;
+    },
+    series: function () {
+      const pv = [], load = [];
+      for (let i = 0; i < 24; i++) { pv.push(G.pvPower(i)); load.push(G.loadPower(i)); }
+      return { pv: pv, load: load };
+    },
+    recompute: function () {
+      let gen = 0, use = 0;
+      for (let h = 0; h < C.hour; h += 0.05) {
+        const st = Math.min(0.05, C.hour - h);
+        gen += G.pvPower(h + st / 2) * st;
+        use += G.loadPower(h + st / 2) * st;
+      }
+      G.gen = gen;
+      G.use = use;
+      G.pvNow = G.pvPower(C.hour);
+      G.co2 = gen * GRID_EF;
+    }
   };
   TH.green = G;
 
@@ -233,6 +329,20 @@
     // 灌溉喷头（花园）
     G.sprinkler = new T.Group();
     G.sprinkler.position.set(7.2, HV.house.size.GY + 0.1, 5.6);
+    U_box(G.sprinkler, 0.06, 0.22, 0.06, M.metalLight, 0, 0.11, 0);
+    const drops = [];
+    for (let a = 0; a < 3; a++) {
+      const ang = a / 3 * Math.PI * 2;
+      for (let i = 1; i <= 24; i++) {
+        const r = i / 24 * 2.2;
+        drops.push(Math.cos(ang) * r, 0.24 + r * 0.9 - r * r * 0.42, Math.sin(ang) * r);
+      }
+    }
+    const dg = new T.BufferGeometry();
+    dg.setAttribute('position', new T.Float32BufferAttribute(drops, 3));
+    G.spray = new T.Points(dg, new T.PointsMaterial({ color: 0x8fd4ff, size: 0.07, transparent: true, opacity: 0.8, depthWrite: false }));
+    G.sprinkler.add(G.spray);
+    G.sprinkler.visible = false;
     app.scene.add(G.sprinkler);
 
     // 能量流
@@ -255,7 +365,8 @@
     else app.flows.hide();
     G.tank.visible = G.rainOn || (TH.active === 'green' && G.tankK > 0.02);
     G.inverter.visible = G.pvOn;
-    G.sprinkler.visible = G.rainOn;
+    G.sprinkler.visible = G.irrigating;
+    G.recompute();
     UIsetVals();
   }
 
@@ -270,6 +381,7 @@
     ac: true,
     curtain: true,
     arm: false,
+    curtainOpen: true,
     manual: false,
     lightLevel: {},
     set: function (k, v) { S[k] = v; applySmart(); }
@@ -293,15 +405,33 @@
       L.target = k;
     });
     // 窗帘 / 遮阳
-    C.shade = S.cur === 'movie' || S.cur === 'sleep' || S.cur === 'away';
-    if (S.cur === 'home' || S.cur === 'guest') C.shade = false;
+    C.shade = !S.curtain;
     C.blinds.forEach(function (b) { b.g.visible = C.shade || b.k > 0.01; });
+    if (TH._armGroup) TH._armGroup.visible = S.arm && TH.active === 'smart';
     // 入户门
     const open = S.enter === true;
     hs.doors.forEach(function (d) {
       d.target = open ? d.sign * 1.05 : 0;
     });
+    refreshComfort();
+    C.setTempSeries();
     UIsetVals();
+  }
+
+  const SCENE_DEV = {
+    home: { light: true, ac: true, curtain: true, arm: false },
+    away: { light: false, ac: false, curtain: false, arm: true },
+    movie: { light: true, ac: true, curtain: false, arm: false },
+    sleep: { light: true, ac: true, curtain: false, arm: true },
+    guest: { light: true, ac: true, curtain: true, arm: false }
+  };
+
+  function closeForArm() {
+    if (!C.winOpen) return false;
+    C.winOpen = false;
+    C.flowOn = false;
+    applyComfort();
+    return true;
   }
 
   /* ============================================================
@@ -314,6 +444,10 @@
     timers: [],
     t: 0,
     evacPerson: null,
+    fireOut: false,
+    evacActual: null,
+    emLight: null,
+    powerCut: false,
     setStatus: function (data, st) {
       // GLB 精修模式没有构件语义表，find() 会返回空 → 直接跳过，不中断演练
       if (!data) return;
@@ -333,6 +467,32 @@
       SAFE.timers = [];
       SAFE.scene = null;
       SAFE.sceneName = '未启动';
+      SAFE.fireOut = false;
+      SAFE.evacActual = null;
+      HV.house.windows.forEach(function (w) { w.forceOpen = false; });
+      applyComfort();
+      if (SAFE.emLight) SAFE.emLight.visible = false;
+      if (SAFE.powerCut) {
+        SAFE.powerCut = false;
+        HV.house.lamps.forEach(function (L) { L.target = undefined; });
+        if (TH.active === 'smart') applySmart(); else applySun(C.hour);
+      }
+    },
+    emergencyOn: function () {
+      const em = HV.house.comps.filter(function (c) { return c.data.name.indexOf('应急照明') >= 0; })[0];
+      if (!em) return;
+      if (!SAFE.emLight) {
+        SAFE.emLight = new T.PointLight(0xe8fff0, 0, 9, 1.6);
+        A().scene.add(SAFE.emLight);
+      }
+      em.obj.getWorldPosition(SAFE.emLight.position);
+      SAFE.emLight.position.y -= 0.15;
+      SAFE.emLight.intensity = 2.4;
+      SAFE.emLight.visible = true;
+    },
+    cutPower: function () {
+      SAFE.powerCut = true;
+      HV.house.lamps.forEach(function (L) { L.target = 0; });
     },
     addLog: function (m, k) {
       const sec = Math.floor(SAFE.t);
@@ -356,6 +516,7 @@
         return;
       }
       SAFE.scene = kind;
+      SAFE.log = [];
       const comps = HV.house.comps;
       const find = function (kw) {
         for (let i = 0; i < comps.length; i++) if (comps[i].data.name.indexOf(kw) >= 0) return comps[i].data;
@@ -381,17 +542,23 @@
           { t: 1.2, f: function () { SAFE.addLog('联动：燃气电磁阀关闭，排风开启', 'ok'); } },
           { t: 2.2, f: function () {
             SAFE.addLog('声光报警启动，应急照明点亮', 'bad');
+            SAFE.emergencyOn();
             A().evac.show(EVAC_PATH);
             HV.layers.labels = true;
           } },
           { t: 3.2, f: function () {
             SAFE.addLog('疏散路径生成：二层主卧 → 楼梯 → 入户门 → 集合点', 'ok');
-            SAFE.evacPerson.walkTo(EVAC_PATH, 1.35, function () {
-              SAFE.addLog('人员已撤离至安全集合点，用时 ' + Math.round(SAFE.t) + 's', 'ok');
+            const t0 = SAFE.t;
+            SAFE.evacPerson.walkTo(EVAC_PATH, EVAC_SPEED, function () {
+              SAFE.evacActual = SAFE.t;
+              SAFE.addLog('人员已撤离至安全集合点，步行 ' + Math.round(SAFE.t - t0) + 's，自报警起 ' + Math.round(SAFE.t) + 's', 'ok');
             });
           } },
-          { t: 8, f: function () { SAFE.addLog('消防联动：非消防电源切断，电梯迫降', 'warn'); } },
-          { t: 14, f: function () { SAFE.addLog('喷淋分区 1 动作，火势得到控制', 'ok'); } }
+          { t: 8, f: function () {
+            SAFE.cutPower();
+            SAFE.addLog('切断厨房及照明回路，仅保留应急照明；乙级防火门 FM1021 保持关闭', 'warn');
+          } },
+          { t: 14, f: function () { SAFE.addLog('使用手提式干粉灭火器 MFZ/ABC4 扑救，火势减弱', 'ok'); } }
         ];
         HV.ui.toast('火灾疏散演练已启动');
       } else if (kind === 'gas') {
@@ -404,12 +571,24 @@
         if (SAFE.evacPerson) SAFE.evacPerson.root.visible = false;
         HV.goCam('living');
         if (valve && valve.extra) valve.extra.rotation.z = Math.PI / 2;
+        const kitchenWins = HV.house.windows.filter(function (w) {
+          const o = w.hinge || w.panel;
+          if (!o) return false;
+          const p = new T.Vector3();
+          o.getWorldPosition(p);
+          return p.x > 1.7 && p.z < -1.4 && p.y < 3.6;
+        });
         SAFE.timers = [
           { t: 0.2, f: function () { SAFE.addLog('厨房可燃气体浓度 0.42%VOL，超过报警阈值', 'bad'); } },
           { t: 1.0, f: function () { SAFE.addLog('联动关闭燃气紧急切断阀（1.0s 内完成）', 'ok'); } },
           { t: 1.8, f: function () {
-            SAFE.addLog('开启厨房外窗与排风扇，形成机械排风', 'ok');
-            TH.comfort.winOpen = true; applyComfort();
+            if (kitchenWins.length) {
+              kitchenWins.forEach(function (w) { w.forceOpen = true; });
+              SAFE.addLog('开启厨房外窗（' + kitchenWins.length + ' 扇）与排风扇，形成机械排风', 'ok');
+            } else {
+              SAFE.addLog('开启厨房排风扇，形成机械排风', 'ok');
+            }
+            applyComfort();
           } },
           { t: 3.0, f: function () { SAFE.addLog('推送告警至住户手机与物业平台', 'warn'); } },
           { t: 9.0, f: function () { SAFE.addLog('浓度降至 0.02%VOL，风险解除，阀门保持关闭待检修', 'ok'); SAFE.setStatus(gas, 'warn'); } }
@@ -444,12 +623,22 @@
   };
   TH.safety = SAFE;
 
+  const EVAC_SPEED = 1.35, EVAC_DELAY = 3.2;
   const EVAC_PATH = [
     [4.4, 3.6, 1.0], [2.2, 3.6, 1.3], [0.4, 3.6, 1.35], [-0.2, 3.6, 1.15],
     [-0.64, 3.55, 0.8], [-0.64, 1.85, -1.3], [-0.64, 1.80, -1.9],
     [0.3, 1.80, -1.85], [0.64, 1.75, -1.1], [0.64, 0.05, 0.85],
     [0.45, 0.0, 2.4], [0.05, 0.0, 3.9], [-0.2, -0.1, 4.9], [-0.2, -0.45, 6.2], [-0.2, -0.45, 9.6]
   ];
+
+  const EVAC_EST = (function () {
+    let L = 0;
+    for (let i = 1; i < EVAC_PATH.length; i++) {
+      const a = EVAC_PATH[i - 1], b = EVAC_PATH[i];
+      L += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    }
+    return EVAC_DELAY + L / EVAC_SPEED;
+  })();
 
   function makeEvacPerson() {
     const p = HV.createPerson({ h: 1.7, shirt: 0xcfd3d6, pants: 0x37414d, female: false });
@@ -471,76 +660,83 @@
       vals.sunText = fmt(C.hour) + ' · ' + dirName(C.hour);
       vals.temp2 = C.temp.toFixed(1);
       vals.hum2 = Math.round(C.hum);
-      vals.co2v = Math.round(620 + (C.winOpen ? -160 : 40) * (1 - C.dayFactor * 0.1));
+      vals.co2v = Math.round(C.co2);
     }
     if (TH.active === 'green') {
-      vals.pv = (G.pvOn ? G.gen : 0).toFixed(1) + '<i>kWh</i>';
-      vals.pv2 = (G.pvOn ? G.gen : 0).toFixed(1);
-      vals.water = (G.rainOn ? G.water : 0).toFixed(2) + '<i>t</i>';
-      vals.co2 = (G.pvOn ? G.co2 : 0).toFixed(1) + '<i>kg</i>';
+      vals.pv = G.gen.toFixed(1) + '<i>kWh</i>';
+      vals.pv2 = G.gen.toFixed(1);
+      vals.pvNow = G.pvNow.toFixed(2);
+      vals.water = G.water.toFixed(2) + '<i>t</i>';
+      vals.co2 = G.co2.toFixed(1) + '<i>kg</i>';
+      vals.useDay = '今日 ' + G.dayUse().toFixed(1) + ' kWh';
+      vals.tankPct = Math.round(G.tankK * 100);
     }
     if (TH.active === 'safety') {
       const bad = HV.house.comps.filter(function (c) { return c.data.status !== 'ok'; }).length;
       vals.risk = bad;
       vals.onl = HV.house.comps.length;
-      vals.evac = Math.round(17 + (SAFE.scene === 'fire' ? 6 : 0)) + '<i>s</i>';
+      vals.evac = Math.round(SAFE.evacActual !== null ? SAFE.evacActual : EVAC_EST) + '<i>s</i>';
     }
     HV.ui.setVals(vals);
   }
   TH.UIsetVals = UIsetVals;
 
   TH.renderCharts = function () {
-    if (TH.active !== 'comfort') return;
-    const cs = document.getElementById('cSun');
-    if (cs) {
-      const arr = [];
-      for (let i = 0; i < 25; i++) {
-        const h = 6 + i * 0.5;
-        const t = (h - 6) / 12 * Math.PI;
-        arr.push(Math.max(0, Math.sin(t)) * 100);
-      }
-      HV.ui.lineChart(cs, [{ data: arr, color: '#e8b46a' }]);
-    }
+    if (TH.active === 'comfort' || TH.active === 'green') HV.ui.drawCharts();
   };
 
   TH.toggle = function (key) {
     if (key === 'win') {
       C.winOpen = !C.winOpen;
+      if (!C.winOpen) C.flowOn = false;
       applyComfort();
+      if (C.winOpen && S.arm) HV.ui.toast('注意：安防布防中开窗，门窗磁将报警');
+      refreshComfort(); C.setTempSeries();
       HV.ui.renderPanel(true); HV.ui.buildDock();
       HV.ui.toast(C.winOpen ? '窗扇已开启，观察穿堂气流' : '窗扇已关闭');
     } else if (key === 'shade') {
       C.shade = !C.shade;
+      S.curtain = !C.shade;
       applyComfort();
+      refreshComfort(); C.setTempSeries();
       HV.ui.renderPanel(true); HV.ui.buildDock();
       HV.ui.toast(C.shade ? '电动遮阳帘已放下' : '电动遮阳帘已收起');
     } else if (key === 'flow') {
       C.flowOn = !C.flowOn;
       if (C.flowOn && !C.winOpen) { C.winOpen = true; HV.ui.toast('已自动开窗以显示气流'); }
       applyComfort();
+      refreshComfort(); C.setTempSeries();
       HV.ui.renderPanel(true); HV.ui.buildDock();
     } else if (key === 'pv') {
       G.pvOn = !G.pvOn; applyGreen();
       HV.ui.renderPanel(true); HV.ui.buildDock();
       HV.ui.toast(G.pvOn ? '光伏系统并网运行' : '光伏系统已停用');
     } else if (key === 'rain') {
-      G.rainOn = !G.rainOn; applyGreen();
+      G.rainOn = !G.rainOn;
+      if (G.rainOn) { G.irrigating = false; G.rainFrom = C.hour; G.rainTo = Infinity; }
+      else G.rainTo = Math.max(C.hour, G.rainFrom);
+      applyGreen();
       HV.ui.renderPanel(true); HV.ui.buildDock();
-      HV.ui.toast(G.rainOn ? '降雨开始，屋面雨水正在收集' : '雨水回收已停止');
+      HV.ui.toast(G.rainOn ? '降雨开始：屋面雨水收集中，光伏出力降至约 25%' : '雨停：水箱余水将用于花园灌溉');
     } else if (key === 'eco') {
       G.eco = !G.eco; applyGreen();
       HV.ui.renderPanel(true); HV.ui.buildDock();
+      HV.ui.toast(G.eco ? '节能运行：空调 26℃、待机功耗降低，今日用电 ' + G.dayUse().toFixed(1) + ' kWh' : '节能运行已关闭，今日用电 ' + G.dayUse().toFixed(1) + ' kWh');
     } else if (key === 'light') {
       S.light = !S.light; applySmart(); HV.ui.renderPanel(true); HV.ui.buildDock();
     } else if (key === 'ac') {
-      S.ac = !S.ac; HV.ui.renderPanel(true); HV.ui.buildDock();
-      HV.ui.toast(S.ac ? '空调已开启 26℃' : '空调已关闭');
+      S.ac = !S.ac; refreshComfort(); C.setTempSeries();
+      HV.ui.renderPanel(true); HV.ui.buildDock();
+      HV.ui.toast(S.ac ? '空调新风已开启：26℃ · 新风 60m³/h' : '空调新风已关闭，CO₂ 将逐渐升高');
     } else if (key === 'curtain') {
-      S.curtain = !S.curtain; C.shade = !S.curtain; applyComfort();
+      S.curtain = !S.curtain; applySmart(); applyComfort();
       HV.ui.renderPanel(true); HV.ui.buildDock();
     } else if (key === 'arm') {
-      S.arm = !S.arm; HV.ui.renderPanel(true); HV.ui.buildDock();
-      HV.ui.toast(S.arm ? '安防已布防' : '安防已撤防');
+      S.arm = !S.arm;
+      const closed = S.arm && closeForArm();
+      applySmart();
+      HV.ui.renderPanel(true); HV.ui.buildDock();
+      HV.ui.toast(S.arm ? (closed ? '安防已布防（已自动关闭外窗）' : '安防已布防：门窗磁 + 红外已启用') : '安防已撤防');
     }
   };
 
@@ -552,6 +748,9 @@
     if (Math.abs(C.hour - hh) > 0.01) C.setHour(hh);
     S.sceneName = S.sceneNamesRaw[name] || '日常';
     TH.smartManual = true;
+    const dev = SCENE_DEV[name] || SCENE_DEV.home;
+    S.light = dev.light; S.ac = dev.ac; S.curtain = dev.curtain; S.arm = dev.arm;
+    if (S.arm) closeForArm();
     applySmart();
     HV.ui.renderPanel(true);
     HV.ui.buildDock();
@@ -566,6 +765,7 @@
     SAFE.scene = null;
     SAFE.log = [];
     G.rainOn = false;
+    G.rainFrom = G.rainTo = Infinity;
     app.rain.set(false);
     app.flows.hide();
     app.evac.hide();
@@ -610,6 +810,8 @@
         app.airflow.hide();
       }
     }
+    if (name !== 'comfort' && name !== 'green') C.playing = false;
+    if (name !== 'green') { G.irrigating = false; if (G.sprinkler) G.sprinkler.visible = false; }
     if (name === 'green') {
       applyGreen();
       if (G.pvOn) app.flows.set(G.flows); else app.flows.hide();
@@ -620,6 +822,7 @@
       TH.smartManual = true;
       applySmart();
     } else {
+      if (TH._armGroup) TH._armGroup.visible = false;
       TH.smartManual = false;
       HV.house.lamps.forEach(function (L) { L.target = undefined; });
       HV.house.doors.forEach(function (d) { d.target = 0; });
@@ -679,9 +882,35 @@
       L.disc.material.emissiveIntensity = 0.1 + L.level * 1.5;
     });
 
+    // 播放一天
+    if (C.playing) {
+      const nh = C.hour + dt * 0.5;
+      if (nh >= 21) { C.playing = false; C.setHour(21); HV.ui.buildDock(); }
+      else C.setHour(nh);
+    }
+    // CO2 随通风状态缓慢变化
+    C.co2 += (co2Target() - C.co2) * Math.min(1, dt * 0.08);
+    // 布防标记
+    if (TH._armGroup && TH._armGroup.visible) {
+      const k = 0.6 + Math.sin(t * 4) * 0.4;
+      TH._armGroup.children.forEach(function (m) { m.material.opacity = k; });
+    }
+
     // 安全：计时与脉冲
     if (SAFE.scene) {
       SAFE.t += dt;
+      if (SAFE.scene === 'fire' && !SAFE.fireOut) {
+        const st = SAFE.t;
+        const lvl = st < 8 ? 0.45 + 0.55 * st / 8 : st < 14 ? 1 : Math.max(0, 1 - (st - 14) / 6);
+        A().fire.setLevel(lvl);
+        if (lvl <= 0) {
+          SAFE.fireOut = true;
+          A().fire.stop();
+          const sd = HV.house.comps.filter(function (c) { return c.data.name.indexOf('烟感') >= 0; })[0];
+          if (sd) SAFE.setStatus(sd.data, 'warn');
+          SAFE.addLog('明火熄灭，烟感待复位；请联系物业检查燃气与电气线路', 'ok');
+        }
+      }
       for (let i = SAFE.timers.length - 1; i >= 0; i--) {
         if (SAFE.t >= SAFE.timers[i].t) { SAFE.timers[i].f(); SAFE.timers.splice(i, 1); }
       }
@@ -692,13 +921,20 @@
       });
     }
 
-    // 绿色
+    // 绿色：降雨蓄水 / 雨停后用水箱余水灌溉（保留 30% 应急水量）
     if (G.rainOn) {
-      G.tankK = Math.min(1, G.tankK + dt * 0.05);
+      G.tankK = Math.min(1, G.tankK + dt * 0.02);
+    } else if (TH.active === 'green' && G.tankK > 0.3) {
+      if (!G.irrigating) { G.irrigating = true; G.sprinkler.visible = true; }
+      const d = Math.min(G.tankK - 0.3, dt * 0.008);
+      G.tankK -= d;
+      G.water += d * 3;
+    } else if (G.irrigating) {
+      G.irrigating = false; G.sprinkler.visible = false;
+    }
+    if (G.tankMesh) {
       G.tankMesh.scale.y = 0.15 + G.tankK * 0.85;
       G.tankMesh.position.y = 0.08 + 0.7 * (0.15 + G.tankK * 0.85);
-      G.gen = Math.min(24, G.gen + dt * 0.12);
-      if (t % 1 < dt) G.water = Math.min(1.2, G.water + 0.01);
     }
     if (G.sprinkler && G.sprinkler.visible) {
       G.sprinkler.rotation.y += dt * 1.6;
@@ -707,18 +943,12 @@
     // UI 数值节流刷新
     if (uiAcc > 0.7) {
       uiAcc = 0;
-      if (TH.active === 'comfort') {
-        const need = 1 - C.dayFactor;
-        C.temp = 22.8 + (1 - need) * 3.2 + (C.winOpen ? -0.6 : 0.8);
-        C.hum = 46 + (C.winOpen ? 6 : -3) + Math.sin(t * 0.3) * 2;
-        const sunLux = Math.max(0, C.dayFactor) * (C.shade ? 380 : 900);
-        C.lux = 60 + sunLux + (1 - C.dayFactor) * 120;
+      if (TH.active === 'comfort' || TH.active === 'smart') {
+        refreshComfort();
         UIsetVals();
-      } else if (TH.active === 'smart') {
-        C.temp = 24.6 + Math.sin(t * 0.18) * 0.5;
-        C.hum = 52 + Math.sin(t * 0.24) * 3;
-        UIsetVals();
+        if (C.playing) TH.renderCharts();
       } else if (TH.active === 'green') {
+        if (C.playing) TH.renderCharts();
         UIsetVals();
       } else if (TH.active === 'safety') {
         UIsetVals();
@@ -738,20 +968,29 @@
   TH.init = function () {
     const app = A();
 
-    // 温度曲线（示例数据）
-    for (let i = 0; i < 24; i++) {
-      const th = i;
-      const out = 18 + Math.sin((th - 9) / 24 * Math.PI * 2) * 6 + 3;
-      const inn = 23.6 + Math.sin((th - 10) / 24 * Math.PI * 2) * 1.8;
-      C.outSeries.push(out);
-      C.tempSeries.push(inn);
-    }
+    C.setTempSeries();
     buildBlinds();
     buildGreen();
     applySun(C.hour);
     applyComfort();
     applyGreen();
     applySmart();
+    refreshComfort();
+    C.co2 = co2Target();
+
+    // 布防标记：每樘门窗一个红色呼吸点
+    TH._armGroup = new T.Group();
+    TH._armGroup.visible = false;
+    const armGeo = new T.SphereGeometry(0.09, 12, 8);
+    HV.house.windows.concat(HV.house.doors).forEach(function (w) {
+      const o = w.hinge || w.panel;
+      if (!o) return;
+      const m = new T.Mesh(armGeo, new T.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.9, depthTest: false }));
+      o.getWorldPosition(m.position);
+      m.renderOrder = 10;
+      TH._armGroup.add(m);
+    });
+    app.scene.add(TH._armGroup);
 
     // 太阳轨迹
     const pts = [];
@@ -800,7 +1039,7 @@
     });
     // 火警标记
     TH._fireLabel = app.addLabel('厨房火警 · 已联动报警', new T.Vector3(4.6, 7.9, -3.1), 'bad');
-    TH._fireLabel.check = function () { return SAFE.scene === 'fire'; };
+    TH._fireLabel.check = function () { return SAFE.scene === 'fire' && !SAFE.fireOut; };
     TH._fireLabel.on = true;
     TH._roomLabels.forEach(function (l) {
       l.check = function () {
