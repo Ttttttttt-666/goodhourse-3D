@@ -136,6 +136,7 @@
 
     let on = false, t = 0, origin = new T.Vector3(), vent = null, acc = 0, acc2 = 0;
     let useVent = false;
+    let level = 1;
 
     // 火警信标
     const beacon = new T.Group();
@@ -221,7 +222,7 @@
         origin.set(x, y, z);
         vent = ventPos ? new T.Vector3(ventPos[0], ventPos[1], ventPos[2]) : null;
         ring.position.set(x, 0.02, z);
-        on = true; t = 0;
+        on = true; t = 0; level = 1;
         light.position.set(x, y + 0.6, z);
         beacon.position.set(x, 0, z);
         beacon.visible = true;
@@ -238,13 +239,18 @@
         smoke.geo.attributes.aAlpha.needsUpdate = true;
       },
       origin: origin,
+      setLevel: function (k) { level = Math.max(0, Math.min(1, k)); },
+      getLevel: function () { return on ? level : 0; },
       update: function (dt) {
         t += dt;
         if (on) {
           acc += dt; acc2 += dt;
-          while (acc > 0.02) { spawnFlame(); acc -= 0.02; }
-          while (acc2 > 0.05) { spawnSmoke(); acc2 -= 0.05; }
-          light.intensity = 3.2 + Math.sin(t * 22) * 0.9 + Math.random() * 0.8;
+          const fStep = level > 0.02 ? 0.02 / level : Infinity;
+          const sStep = 0.05 / Math.max(0.25, level);
+          while (acc > fStep) { spawnFlame(); acc -= fStep; }
+          if (fStep === Infinity) acc = 0;
+          while (acc2 > sStep) { spawnSmoke(); acc2 -= sStep; }
+          light.intensity = (3.2 + Math.sin(t * 22) * 0.9 + Math.random() * 0.8) * level;
           ring.material.opacity = 0.35 + Math.sin(t * 5) * 0.18;
           ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06);
           beam.material.opacity = 0.10 + Math.sin(t * 4) * 0.05;

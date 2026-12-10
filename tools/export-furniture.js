@@ -4,7 +4,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const puppeteer = require(path.join('C:/temp/pptr', 'node_modules', 'puppeteer-core'));
+const puppeteer = require('puppeteer-core');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'models', 'furniture.glb');
@@ -47,7 +47,7 @@ const EDGE = [
   fs.writeFileSync(OUT, Buffer.from(res.b64, 'base64'));
   fs.writeFileSync(META, JSON.stringify(meta, null, 1), 'utf8');
   console.log(JSON.stringify({
-    out: OUT, bytes: fs.statSync(OUT).size, exportMs: ms,
+    out: path.relative(ROOT, OUT).split(path.sep).join('/'), bytes: fs.statSync(OUT).size, exportMs: ms,
     items: meta.items.length, meshes: meta.report.meshes,
     collections: meta.report.collections, violations: meta.report.violations.length, errs
   }, null, 1));

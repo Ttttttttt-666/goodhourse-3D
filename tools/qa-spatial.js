@@ -11,7 +11,7 @@
  * ========================================================================== */
 const fs = require('fs');
 const path = require('path');
-const puppeteer = require(path.join('C:/temp/pptr', 'node_modules', 'puppeteer-core'));
+const puppeteer = require('puppeteer-core');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'docs', 'spatial');

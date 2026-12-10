@@ -70,6 +70,6 @@ const EDGE = [
   await new Promise(r => setTimeout(r, 400));
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   await page.screenshot({ path: OUT });
-  console.log(JSON.stringify({ out: OUT, info, errs }));
+  console.log(JSON.stringify({ out: path.relative(ROOT, OUT).split(path.sep).join('/'), info, errs }));
   await browser.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
